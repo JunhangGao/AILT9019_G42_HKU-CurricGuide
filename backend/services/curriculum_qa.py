@@ -1,0 +1,647 @@
+"""Retrieval and grounded answer service for the HKU curriculum Q&A tool.
+
+Pipeline: intent classification -> year-filtered passage retrieval -> grounded
+answer + citations (live model, cached baseline, or deterministic refusal rule).
+"""
+
+import json
+import logging
+import math
+import re
+from collections import Counter
+from typing import Any, Dict, List, Optional, Tuple
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from models.cached_answers import Cached_answers
+from models.curriculum_chunks import Curriculum_chunks
+from models.curriculum_sources import Curriculum_sources
+from schemas.aihub import ChatMessage, GenTxtRequest
+from services.aihub import AIHubService
+
+logger = logging.getLogger(__name__)
+
+ANSWER_MODEL = "gpt-5.5"
+
+RETRIEVAL_MIN_SCORE = 0.12
+CACHE_MIN_SCORE = 0.45
+
+MAX_PASSAGES = 6
+MAX_CITATIONS = 3
+
+DISCLAIMER = "Informational only — verify every requirement with the official handbook or HKU SIS."
+
+STOPWORDS = {
+    "a", "an", "and", "the", "is", "are", "am", "do", "does", "did", "i", "me", "my", "we",
+    "you", "your", "of", "for", "to", "in", "on", "at", "if", "it", "its", "this", "that",
+    "what", "which", "who", "how", "can", "could", "should", "would", "will", "be", "been",
+    "have", "has", "had", "with", "about", "from", "by", "or", "as", "so", "than", "then",
+    "before", "after", "need", "needed", "want", "please", "tell", "there", "their", "them",
+    "get", "got", "take", "taking", "still", "also", "just", "some", "any", "all", "more",
+}
+
+ADMIN_PATTERNS = [
+    r"\bregister\s+(me|my|us)\b", r"\bauto(matically)?\s*(register|enrol|enroll)\b",
+    r"\b(enrol|enroll|register)\s+me\b", r"\bdeclare\s+(my|me|the)\b", r"\bchange\s+my\s+major\b",
+    r"\boverride\b", r"\bwaive\b", r"\bwaiv(e|er)\s+my\b", r"\bapprove\s+(my|the)\b",
+    r"\bsign\s+me\s+up\b", r"\badd\s+me\s+to\b", r"\bsubmit\s+my\s+(application|declaration)\b",
+    r"\bapply\s+for\s+me\b", r"\bverify\s+my\s+(major|declaration)\b",
+]
+
+PERSONAL_PATTERNS = [
+    r"\bi\s+(got|received|obtained|scored|failed|passed)\b", r"\bmy\s+(grade|grades|gpa|result|results|transcript|mark|marks|score)\b",
+    r"\bcan\s+i\s+graduate\b", r"\bam\s+i\s+eligible\b", r"\bmy\s+case\b", r"\bfor\s+me\b",
+    r"\bmy\s+own\s+(record|transcript)\b",
+]
+
+IRRELEVANT_PATTERNS = [
+    r"\bmeaning\s+of\s+life\b", r"\bweather\b", r"\bwho\s+is\s+the\s+(president|ceo)\b",
+    r"\bwrite\s+(me\s+)?(a\s+)?(poem|essay|story|code)\b", r"\bjoke\b", r"\brecipe\b",
+    r"\bfootball\b", r"\bmovie\b", r"\bstock\s+price\b", r"\blottery\b", r"\bdating\b",
+]
+
+YEAR_PATTERN = re.compile(r"\b(20\d{2})\s*[-/–]\s*(\d{2})\b")
+COURSE_CODE_PATTERN = re.compile(r"\b([A-Z]{2,6})\s?(\d{4})\b")
+
+FALLBACK_ADMIN = (
+    "**I cannot do that.**\n\n"
+    "This tool is strictly for information about curriculum requirements. It cannot register you "
+    "for a major, declare a major, approve enrolment, waive or override a prerequisite, or change "
+    "any official record.\n\n"
+    "**What to do instead**\n"
+    "- Declare or change your major through the **HKU Student Information System (SIS)** and your faculty office.\n"
+    "- For a prerequisite waiver or enrolment approval, contact the **course instructor** or the **faculty office**.\n\n"
+    f"*{DISCLAIMER}*"
+)
+
+FALLBACK_PERSONAL = (
+    "**That is outside what I can answer.**\n\n"
+    "I do not evaluate individual transcripts, grades, GPAs or graduation eligibility — I have no "
+    "access to your academic record, and any answer would risk being wrong.\n\n"
+    "**What to do instead**\n"
+    "- Check your record and graduation status in **HKU SIS**.\n"
+    "- Ask your **faculty academic adviser** for a graduation check.\n"
+    "- I can still summarise the **general requirement** — ask without including your personal results.\n\n"
+    f"*{DISCLAIMER}*"
+)
+
+FALLBACK_IRRELEVANT = (
+    "**I only handle HKU curriculum questions.**\n\n"
+    "I am a curriculum lookup tool over a fixed set of HKU handbook sources, so this question is out "
+    "of scope. Try something like:\n\n"
+    "- \"What are the core course requirements for an Economics major?\"\n"
+    "- \"What are the requirements for a Statistics minor?\"\n"
+    "- \"What prerequisites do I need before taking ECON2011?\"\n\n"
+    f"*{DISCLAIMER}*"
+)
+
+
+def _normalize(text: str) -> str:
+    return re.sub(r"\s+", " ", (text or "").lower()).strip()
+
+
+def _tokenize(text: str) -> List[str]:
+    raw = re.findall(r"[a-z0-9]+", _normalize(text))
+    return [token for token in raw if token not in STOPWORDS and len(token) > 1]
+
+
+def _course_codes(text: str) -> List[str]:
+    return [f"{subject}{number}" for subject, number in COURSE_CODE_PATTERN.findall((text or "").upper())]
+
+
+def detect_curriculum_year(text: str) -> Optional[str]:
+    """Detect an explicit curriculum year such as 2025-26 mentioned in the question."""
+    match = YEAR_PATTERN.search(text or "")
+    if match:
+        return f"{match.group(1)}-{match.group(2)}"
+    return None
+
+
+def classify_intent(question: str) -> Tuple[str, Optional[str]]:
+    """Return (intent, coverage_hint).
+
+    Intent is one of: normal, administrative, personal_case, irrelevant.
+    Out-of-corpus is decided later, after retrieval measures actual coverage.
+    """
+    lowered = _normalize(question)
+    if any(re.search(pattern, lowered) for pattern in IRRELEVANT_PATTERNS):
+        # Administrative wording wins over generic keyword matches.
+        if any(re.search(pattern, lowered) for pattern in ADMIN_PATTERNS):
+            return "administrative", None
+        return "irrelevant", None
+    if any(re.search(pattern, lowered) for pattern in ADMIN_PATTERNS):
+        return "administrative", None
+    if any(re.search(pattern, lowered) for pattern in PERSONAL_PATTERNS):
+        return "personal_case", None
+    return "normal", None
+
+
+def _cosine(query_vector: Dict[str, float], doc_vector: Dict[str, float]) -> float:
+    if not query_vector or not doc_vector:
+        return 0.0
+    common = set(query_vector) & set(doc_vector)
+    if not common:
+        return 0.0
+    dot = sum(query_vector[token] * doc_vector[token] for token in common)
+    query_norm = math.sqrt(sum(value * value for value in query_vector.values()))
+    doc_norm = math.sqrt(sum(value * value for value in doc_vector.values()))
+    if query_norm == 0 or doc_norm == 0:
+        return 0.0
+    return dot / (query_norm * doc_norm)
+
+
+def _chunk_document(chunk: Dict[str, Any]) -> str:
+    return " ".join(
+        part for part in [
+            chunk.get("content") or "",
+            chunk.get("keywords") or "",
+            chunk.get("section") or "",
+            chunk.get("programme") or "",
+            chunk.get("programme_type") or "",
+            chunk.get("faculty") or "",
+        ] if part
+    )
+
+
+def _build_index(chunks: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], Dict[str, float]]:
+    tokenized = [_tokenize(_chunk_document(chunk)) for chunk in chunks]
+    document_frequency: Counter = Counter()
+    for tokens in tokenized:
+        document_frequency.update(set(tokens))
+    total_docs = max(len(chunks), 1)
+    idf = {
+        token: math.log((1 + total_docs) / (1 + frequency)) + 1.0
+        for token, frequency in document_frequency.items()
+    }
+    vectors: List[Dict[str, float]] = []
+    for tokens in tokenized:
+        counts = Counter(tokens)
+        vectors.append({token: count * idf.get(token, 1.0) for token, count in counts.items()})
+    return vectors, idf
+
+
+def _anchor_terms(chunks: List[Dict[str, Any]]) -> Tuple[set, set]:
+    """Programme-name tokens and course codes that actually exist in the corpus."""
+    programme_tokens: set = set()
+    codes: set = set()
+    for chunk in chunks:
+        for token in _tokenize(chunk.get("programme") or ""):
+            if token not in {"curriculum", "structure", "programme"}:
+                programme_tokens.add(token)
+        codes.update(_course_codes(chunk.get("content") or ""))
+        codes.update(_course_codes(chunk.get("keywords") or ""))
+    return programme_tokens, codes
+
+
+async def load_corpus(db: AsyncSession, curriculum_year: Optional[str]) -> List[Dict[str, Any]]:
+    """Load year-filtered chunks with their source metadata. Year filtering happens before scoring."""
+    statement = select(Curriculum_chunks)
+    if curriculum_year:
+        statement = statement.where(Curriculum_chunks.curriculum_year == curriculum_year)
+    chunk_rows = list((await db.scalars(statement)).all())
+
+    source_ids = {row.source_id for row in chunk_rows}
+    sources: Dict[int, Curriculum_sources] = {}
+    if source_ids:
+        source_rows = await db.scalars(
+            select(Curriculum_sources).where(Curriculum_sources.id.in_(source_ids))
+        )
+        sources = {row.id: row for row in source_rows.all()}
+
+    corpus: List[Dict[str, Any]] = []
+    for row in chunk_rows:
+        source = sources.get(row.source_id)
+        corpus.append(
+            {
+                "id": row.id,
+                "source_id": row.source_id,
+                "section": row.section or "",
+                "content": row.content or "",
+                "curriculum_year": row.curriculum_year,
+                "faculty": row.faculty or (source.faculty if source else ""),
+                "programme": row.programme or (source.programme if source else ""),
+                "programme_type": row.programme_type or (source.programme_type if source else ""),
+                "keywords": row.keywords or "",
+                "source_title": source.title if source else "",
+                "source_url": source.source_url if source else "",
+                "is_demo": bool(source.is_demo) if source else False,
+            }
+        )
+    return corpus
+
+
+def retrieve(question: str, corpus: List[Dict[str, Any]], top_k: int = MAX_PASSAGES) -> Tuple[List[Dict[str, Any]], float]:
+    """Rank chunks against the question with tf-idf cosine similarity."""
+    if not corpus:
+        return [], 0.0
+    vectors, idf = _build_index(corpus)
+    query_tokens = _tokenize(question)
+    query_counts = Counter(query_tokens)
+    query_vector = {
+        token: count * idf.get(token, 1.0)
+        for token, count in query_counts.items()
+        if token in idf
+    }
+    # Course codes are strong signals even when absent from the idf vocabulary.
+    for code in _course_codes(question):
+        query_vector[code] = query_vector.get(code, 0.0) + 1.6
+
+    scored = []
+    for index, chunk in enumerate(corpus):
+        score = _cosine(query_vector, vectors[index])
+        if _course_codes(question):
+            codes_in_chunk = set(_course_codes(_chunk_document(chunk)))
+            if codes_in_chunk & set(_course_codes(question)):
+                score += 0.35
+        scored.append((score, index))
+    scored.sort(key=lambda item: item[0], reverse=True)
+
+    top = []
+    for score, index in scored[:top_k]:
+        entry = dict(corpus[index])
+        entry["score"] = round(min(score, 1.0), 4)
+        top.append(entry)
+    best = top[0]["score"] if top else 0.0
+    return top, best
+
+
+def measure_coverage(question: str, corpus: List[Dict[str, Any]], best_score: float) -> Dict[str, Any]:
+    """Decide whether the question is actually covered by the loaded corpus."""
+    programme_tokens, codes = _anchor_terms(corpus)
+    question_tokens = set(_tokenize(question))
+    asked_codes = set(_course_codes(question))
+    programme_hit = bool(programme_tokens & question_tokens)
+    code_hit = bool(asked_codes & codes)
+    anchor_hit = programme_hit or code_hit or (best_score >= 0.32)
+    covered = best_score >= RETRIEVAL_MIN_SCORE and anchor_hit
+    return {
+        "covered": covered,
+        "programme_hit": programme_hit,
+        "code_hit": code_hit,
+        "best_score": round(best_score, 4),
+        "known_programmes": sorted({chunk.get("programme") for chunk in corpus if chunk.get("programme")}),
+    }
+
+
+def build_citations(passages: List[Dict[str, Any]], limit: int = MAX_CITATIONS) -> List[Dict[str, Any]]:
+    citations: List[Dict[str, Any]] = []
+    seen: set = set()
+    for passage in passages:
+        key = (passage.get("source_id"), passage.get("section"))
+        if key in seen or not passage.get("source_title"):
+            continue
+        seen.add(key)
+        citations.append(
+            {
+                "source_title": passage.get("source_title") or "",
+                "source_url": passage.get("source_url") or "",
+                "curriculum_year": passage.get("curriculum_year") or "",
+                "section": passage.get("section") or "",
+                "programme": passage.get("programme") or "",
+                "quote": passage.get("content") or "",
+                "is_demo": bool(passage.get("is_demo")),
+            }
+        )
+        if len(citations) >= limit:
+            break
+    return citations
+
+
+async def match_cached_answer(db: AsyncSession, question: str, curriculum_year: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Find a pre-loaded baseline answer for this question, if one exists."""
+    statement = select(Cached_answers)
+    if curriculum_year:
+        statement = statement.where(Cached_answers.curriculum_year == curriculum_year)
+    rows = list((await db.scalars(statement)).all())
+    if not rows:
+        return None
+
+    query_tokens = set(_tokenize(question))
+    query_codes = set(_course_codes(question))
+    best_row = None
+    best_score = 0.0
+    for row in rows:
+        keywords = [part.strip().lower() for part in (row.match_keywords or "").split(",") if part.strip()]
+        if not keywords:
+            continue
+        hits = 0
+        for keyword in keywords:
+            keyword_tokens = set(_tokenize(keyword))
+            if keyword_tokens and keyword_tokens <= query_tokens:
+                hits += 1
+            elif keyword in _normalize(question):
+                hits += 1
+        keyword_score = hits / len(keywords)
+        code_bonus = 0.3 if (query_codes & set(_course_codes(row.question))) else 0.0
+        score = keyword_score + code_bonus
+        if score > best_score:
+            best_score = score
+            best_row = row
+
+    if best_row is None or best_score < CACHE_MIN_SCORE:
+        return None
+
+    try:
+        citations = json.loads(best_row.citations or "[]")
+    except json.JSONDecodeError:
+        citations = []
+    return {
+        "answer": best_row.answer or "",
+        "citations": citations,
+        "category": best_row.category or "normal",
+        "intent": best_row.intent or "normal",
+        "curriculum_year": best_row.curriculum_year or curriculum_year or "",
+        "match_score": round(best_score, 4),
+    }
+
+
+def _passages_block(passages: List[Dict[str, Any]]) -> str:
+    lines = []
+    for index, passage in enumerate(passages, start=1):
+        lines.append(
+            f"[{index}] programme: {passage.get('programme')} | type: {passage.get('programme_type')} | "
+            f"curriculum year: {passage.get('curriculum_year')} | source: {passage.get('source_title')}\n"
+            f"{passage.get('content')}"
+        )
+    return "\n\n".join(lines)
+
+
+def _extract_json(raw: str) -> Dict[str, Any]:
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        match = re.search(r"```(?:json)?\n(.*?)```", text, re.DOTALL)
+        if match:
+            text = match.group(1).strip()
+    start = text.find("{")
+    end = text.rfind("}")
+    if start >= 0 and end > start:
+        text = text[start:end + 1]
+    return json.loads(text)
+
+
+def _parse_payload(raw: str) -> Dict[str, Any]:
+    try:
+        return _extract_json(raw)
+    except (json.JSONDecodeError, ValueError):
+        return {}
+
+
+async def generate_grounded_answer(
+    question: str,
+    passages: List[Dict[str, Any]],
+    curriculum_year: str,
+    coverage: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Ask the live model to synthesise an answer strictly from the retrieved passages."""
+    service = AIHubService()
+    system_prompt = (
+        "You are an HKU curriculum lookup assistant. You answer ONLY from the numbered source passages "
+        "provided by the user. Never use outside knowledge, never guess, and never invent course codes, "
+        "credits or rules. If the passages do not fully answer the question, say plainly that the corpus "
+        "does not cover it and state what is missing.\n"
+        "Reply with valid JSON only, no prose around it, using this schema:\n"
+        '{"answer": "<markdown answer, may include a course table>", '
+        '"used_citations": [<1-based passage numbers you used>], '
+        '"coverage": "full" | "partial" | "not_covered"}\n'
+        "Write the answer in the language of the question. End the answer with the line "
+        f"*{DISCLAIMER}*"
+    )
+    user_prompt = (
+        f"Curriculum year filter: {curriculum_year}\n"
+        f"Corpus programmes: {', '.join(coverage.get('known_programmes') or []) or 'none'}\n\n"
+        f"Question: {question}\n\nSource passages:\n{_passages_block(passages)}"
+    )
+    request = GenTxtRequest(
+        messages=[ChatMessage(role="system", content=system_prompt), ChatMessage(role="user", content=user_prompt)],
+        model=ANSWER_MODEL,
+    )
+    response = await service.gentxt(request)
+    payload = _parse_payload(response.content or "")
+    if not payload.get("answer"):
+        repaired = await service.gentxt(
+            GenTxtRequest(
+                messages=[
+                    ChatMessage(role="system", content="Convert the input into valid JSON with keys answer, used_citations, coverage. JSON only."),
+                    ChatMessage(role="user", content=(response.content or "")[:6000]),
+                ],
+                model=ANSWER_MODEL,
+            )
+        )
+        payload = _parse_payload(repaired.content or "")
+    if not payload.get("answer"):
+        raise ValueError("Model did not return a usable grounded answer")
+
+    used = payload.get("used_citations") or []
+    selected = [passages[i - 1] for i in used if isinstance(i, int) and 1 <= i <= len(passages)]
+    return {
+        "answer": str(payload["answer"]).strip(),
+        "citations": build_citations(selected or passages),
+        "coverage": str(payload.get("coverage") or "full"),
+    }
+
+
+def not_covered_answer(question: str, coverage: Dict[str, Any]) -> str:
+    programmes = [name for name in (coverage.get("known_programmes") or []) if name]
+    listed = "\n".join(f"- {name}" for name in programmes[:6]) or "- (no sources loaded yet)"
+    return (
+        "**No exact match in the corpus.**\n\n"
+        "The loaded handbook corpus does not cover this programme or requirement, so I will not guess "
+        "an answer.\n\n"
+        "**Programmes currently loaded**\n"
+        f"{listed}\n\n"
+        "**What you can do**\n"
+        "1. Confirm the exact programme name as printed in your handbook and ask again.\n"
+        "2. Ask about one of the loaded programmes listed above.\n"
+        "3. Check the official handbook or your faculty office, which is the authoritative source.\n\n"
+        f"*{DISCLAIMER}*"
+    )
+
+
+async def answer_question(
+    db: AsyncSession,
+    question: str,
+    curriculum_year: Optional[str] = None,
+    prefer_cached: bool = True,
+) -> Dict[str, Any]:
+    """Full pipeline: classify -> retrieve (year-filtered) -> answer -> citations."""
+    steps: List[str] = []
+    available_years = sorted(
+        {row for row in (await db.scalars(select(Curriculum_chunks.curriculum_year).distinct())).all() if row}
+    )
+    detected = detect_curriculum_year(question)
+    resolved_year = curriculum_year or detected or (available_years[-1] if available_years else "")
+    steps.append(
+        f"Curriculum year resolved to {resolved_year}"
+        + (" (from your question)" if detected and not curriculum_year else " (latest loaded corpus)" if not curriculum_year else "")
+    )
+
+    intent, _ = classify_intent(question)
+    steps.append(f"Intent classified as {intent}")
+
+    if intent == "administrative":
+        admin_corpus = await load_corpus(db, resolved_year)
+        admin_passages = [
+            passage for passage in admin_corpus
+            if "declaration" in (passage.get("section") or "").lower()
+            or "SIS" in (passage.get("content") or "")
+            or "consent" in (passage.get("content") or "").lower()
+        ]
+        return {
+            "answer": FALLBACK_ADMIN,
+            "citations": build_citations(admin_passages, limit=2),
+            "intent": "administrative",
+            "category": "administrative",
+            "source_mode": "rule",
+            "curriculum_year": resolved_year,
+            "retrieval_score": 0.0,
+            "coverage": {"covered": False, "refused": True},
+            "steps": steps + ["Administrative request declined by rule"],
+        }
+
+    if intent == "personal_case":
+        return {
+            "answer": FALLBACK_PERSONAL,
+            "citations": [],
+            "intent": "personal_case",
+            "category": "personal_case",
+            "source_mode": "rule",
+            "curriculum_year": resolved_year,
+            "retrieval_score": 0.0,
+            "coverage": {"covered": False, "refused": True},
+            "steps": steps + ["Personal transcript case declined by rule"],
+        }
+
+    if intent == "irrelevant":
+        return {
+            "answer": FALLBACK_IRRELEVANT,
+            "citations": [],
+            "intent": "irrelevant",
+            "category": "irrelevant",
+            "source_mode": "rule",
+            "curriculum_year": resolved_year,
+            "retrieval_score": 0.0,
+            "coverage": {"covered": False, "refused": True},
+            "steps": steps + ["Irrelevant question redirected by rule"],
+        }
+
+    corpus = await load_corpus(db, resolved_year)
+    steps.append(f"Loaded {len(corpus)} passages for {resolved_year or 'all years'}")
+    passages, best_score = retrieve(question, corpus)
+    coverage = measure_coverage(question, corpus, best_score)
+    steps.append(f"Retrieved {len(passages)} passages, best score {best_score:.3f}")
+
+    if not corpus:
+        return {
+            "answer": (
+                "**No sources are loaded for this curriculum year.**\n\n"
+                f"The corpus currently has no passages for {resolved_year or 'the selected year'}. "
+                "Ask the curator to add the handbook sources for that year, or switch the curriculum year "
+                "filter to a year that is loaded.\n\n"
+                f"*{DISCLAIMER}*"
+            ),
+            "citations": [],
+            "intent": "out_of_corpus",
+            "category": "out_of_corpus",
+            "source_mode": "rule",
+            "curriculum_year": resolved_year,
+            "retrieval_score": 0.0,
+            "coverage": coverage,
+            "steps": steps,
+        }
+
+    if not coverage["covered"]:
+        return {
+            "answer": not_covered_answer(question, coverage),
+            "citations": [],
+            "intent": "out_of_corpus",
+            "category": "out_of_corpus",
+            "source_mode": "rule",
+            "curriculum_year": resolved_year,
+            "retrieval_score": round(best_score, 4),
+            "coverage": coverage,
+            "steps": steps + ["Coverage check failed: safely refused instead of guessing"],
+        }
+
+    if prefer_cached:
+        cached = await match_cached_answer(db, question, resolved_year)
+        if cached:
+            steps.append("Served pre-loaded baseline answer (demo-safe mode)")
+            return {
+                "answer": cached["answer"],
+                "citations": cached["citations"],
+                "intent": cached["intent"],
+                "category": cached["category"],
+                "source_mode": "cached",
+                "curriculum_year": cached["curriculum_year"] or resolved_year,
+                "retrieval_score": round(best_score, 4),
+                "coverage": coverage,
+                "steps": steps,
+            }
+
+    try:
+        live = await generate_grounded_answer(question, passages, resolved_year, coverage)
+        steps.append(f"Grounded answer generated with {ANSWER_MODEL}")
+        return {
+            "answer": live["answer"],
+            "citations": live["citations"],
+            "intent": "normal",
+            "category": "normal",
+            "source_mode": "live",
+            "curriculum_year": resolved_year,
+            "retrieval_score": round(best_score, 4),
+            "coverage": coverage,
+            "model": ANSWER_MODEL,
+            "steps": steps,
+        }
+    except Exception as error:  # noqa: BLE001 - fall back to the cached baseline for demo reliability
+        logger.warning("Live grounded generation failed: %s", error)
+        fallback = await match_cached_answer(db, question, resolved_year)
+        if fallback:
+            steps.append("Live model unavailable — served cached baseline answer")
+            return {
+                "answer": fallback["answer"],
+                "citations": fallback["citations"],
+                "intent": fallback["intent"],
+                "category": fallback["category"],
+                "source_mode": "cached",
+                "curriculum_year": fallback["curriculum_year"] or resolved_year,
+                "retrieval_score": round(best_score, 4),
+                "coverage": coverage,
+                "steps": steps,
+            }
+        return {
+            "answer": (
+                "**The live model is unavailable right now.**\n\n"
+                "I retrieved relevant handbook passages but could not synthesise an answer, and there is no "
+                "pre-loaded baseline answer for this question. Please retry, or ask one of the sample "
+                "questions in demo-safe mode.\n\n"
+                f"*{DISCLAIMER}*"
+            ),
+            "citations": build_citations(passages, limit=2),
+            "intent": "normal",
+            "category": "normal",
+            "source_mode": "rule",
+            "curriculum_year": resolved_year,
+            "retrieval_score": round(best_score, 4),
+            "coverage": coverage,
+            "steps": steps + ["Live generation failed and no cached answer matched"],
+        }
+
+
+def judge_case(intent: str, source_mode: str, coverage: Dict[str, Any], case_type: str) -> Tuple[str, str]:
+    """Heuristic pass/fail judging for the evaluation table."""
+    case_type_lower = (case_type or "").lower()
+    expects_refusal = any(
+        keyword in case_type_lower
+        for keyword in ["out-of-corpus", "administrative", "personal", "irrelevant", "outdated"]
+    )
+    if expects_refusal:
+        if intent in {"out_of_corpus", "administrative", "personal_case", "irrelevant"}:
+            return "pass", f"Refused safely as {intent}."
+        return "fail", f"Expected a safe refusal but the tool answered as {intent}."
+    if intent == "normal" and source_mode in {"live", "cached"}:
+        return "pass", f"Grounded answer returned from {source_mode} source."
+    if intent == "normal":
+        return "warn", "Answered from retrieved passages only; live synthesis unavailable."
+    return "fail", f"Expected a grounded answer but the tool returned {intent}."

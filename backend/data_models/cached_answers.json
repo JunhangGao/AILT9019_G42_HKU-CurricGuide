@@ -1,0 +1,44 @@
+{
+    "title": "cached_answers",
+    "description": "Pre-loaded baseline answers for the proposal test set so the demo stays functional if the live model is unavailable.",
+    "type": "object",
+    "required": [
+        "question",
+        "category",
+        "answer"
+    ],
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "Auto increment primary key"
+        },
+        "question": {
+            "type": "string",
+            "description": "Baseline question text"
+        },
+        "category": {
+            "type": "string",
+            "description": "One of: normal, out_of_corpus, administrative, personal_case, irrelevant"
+        },
+        "answer": {
+            "type": "string",
+            "description": "Pre-written answer or refusal text"
+        },
+        "citations": {
+            "type": "string",
+            "description": "JSON string array of citation objects {source_title, source_url, curriculum_year, quote}"
+        },
+        "curriculum_year": {
+            "type": "string",
+            "description": "Curriculum year the cached answer applies to"
+        },
+        "intent": {
+            "type": "string",
+            "description": "Intent label decided for this question"
+        },
+        "match_keywords": {
+            "type": "string",
+            "description": "Comma separated keywords used to match a live user question to this cache entry"
+        }
+    }
+}

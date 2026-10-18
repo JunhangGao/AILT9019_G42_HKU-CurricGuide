@@ -1,0 +1,48 @@
+{
+    "title": "curriculum_chunks",
+    "description": "Retrievable passages chunked from corpus sources. Retrieval is filtered by curriculum_year before scoring.",
+    "type": "object",
+    "required": [
+        "source_id",
+        "content",
+        "curriculum_year"
+    ],
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "Auto increment primary key"
+        },
+        "source_id": {
+            "type": "integer",
+            "description": "References curriculum_sources.id"
+        },
+        "section": {
+            "type": "string",
+            "description": "Section heading inside the source document"
+        },
+        "content": {
+            "type": "string",
+            "description": "Verbatim passage text used for retrieval and citation"
+        },
+        "curriculum_year": {
+            "type": "string",
+            "description": "Curriculum year label, e.g. 2025-26"
+        },
+        "faculty": {
+            "type": "string",
+            "description": "Faculty denormalised for filtering"
+        },
+        "programme": {
+            "type": "string",
+            "description": "Programme denormalised for filtering, e.g. Economics"
+        },
+        "programme_type": {
+            "type": "string",
+            "description": "One of: major, minor, course, policy"
+        },
+        "keywords": {
+            "type": "string",
+            "description": "Comma separated retrieval keywords, e.g. 'ECON2011,prerequisite,intermediate microeconomics'"
+        }
+    }
+}

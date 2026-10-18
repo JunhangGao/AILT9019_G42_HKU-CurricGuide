@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnpm-store/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# build output
+dist/
+build/
+.vite/
+
+# environment / local config
+.env
+.env.local
+*.local
+
+# logs and runtime data
+logs/
+*.log
+
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store

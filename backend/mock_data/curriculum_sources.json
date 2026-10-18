@@ -1,0 +1,57 @@
+[
+    {
+        "title": "BSc Economics — Major Requirements (Faculty of Business and Economics)",
+        "faculty": "Faculty of Business and Economics",
+        "programme": "Economics",
+        "programme_type": "major",
+        "curriculum_year": "2025-26",
+        "source_url": "https://www.econ.hku.hk/en/programmes/undergraduate",
+        "source_type": "handbook page",
+        "is_demo": true,
+        "notes": "PLACEHOLDER corpus entry for tool walkthrough. Replace with the official handbook paragraph before submission."
+    },
+    {
+        "title": "Statistics — Minor Requirements (Faculty of Science)",
+        "faculty": "Faculty of Science",
+        "programme": "Statistics",
+        "programme_type": "minor",
+        "curriculum_year": "2025-26",
+        "source_url": "https://www.statistics.hku.hk/",
+        "source_type": "handbook page",
+        "is_demo": true,
+        "notes": "PLACEHOLDER corpus entry for tool walkthrough."
+    },
+    {
+        "title": "ECON2011 Intermediate Microeconomics — Course Description",
+        "faculty": "Faculty of Business and Economics",
+        "programme": "Economics",
+        "programme_type": "course",
+        "curriculum_year": "2025-26",
+        "source_url": "https://www.econ.hku.hk/en/programmes/undergraduate",
+        "source_type": "syllabus",
+        "is_demo": true,
+        "notes": "PLACEHOLDER corpus entry used for prerequisite questions (test 4)."
+    },
+    {
+        "title": "HKU Undergraduate Curriculum Structure — Credit and Declaration Rules",
+        "faculty": "Registry / Academic Services",
+        "programme": "Curriculum structure",
+        "programme_type": "policy",
+        "curriculum_year": "2025-26",
+        "source_url": "https://www.hku.hk/",
+        "source_type": "handbook page",
+        "is_demo": true,
+        "notes": "PLACEHOLDER corpus entry used for Year 1 planning and declaration questions (test 5)."
+    },
+    {
+        "title": "BSc Economics — Major Requirements (2024-25 curriculum)",
+        "faculty": "Faculty of Business and Economics",
+        "programme": "Economics",
+        "programme_type": "major",
+        "curriculum_year": "2024-25",
+        "source_url": "https://www.econ.hku.hk/en/programmes/undergraduate",
+        "source_type": "handbook page",
+        "is_demo": true,
+        "notes": "Previous-year version kept on purpose so the demo can show that retrieval filters by curriculum year before matching."
+    }
+]

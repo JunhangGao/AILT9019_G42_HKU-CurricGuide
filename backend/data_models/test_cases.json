@@ -1,0 +1,36 @@
+{
+    "title": "test_cases",
+    "description": "The proposal evaluation test set (11 cases) used by the in-app evaluation runner.",
+    "type": "object",
+    "required": [
+        "case_no",
+        "question",
+        "case_type"
+    ],
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "Auto increment primary key"
+        },
+        "case_no": {
+            "type": "integer",
+            "description": "Row number in the proposal test table"
+        },
+        "question": {
+            "type": "string",
+            "description": "Test question text"
+        },
+        "case_type": {
+            "type": "string",
+            "description": "Normal query, Combined query, Out-of-corpus query, Administrative action request, Personal case, Irrelevant"
+        },
+        "expected": {
+            "type": "string",
+            "description": "Expected answer or refusal from the proposal"
+        },
+        "pass_criteria": {
+            "type": "string",
+            "description": "Pass/fail criteria from the proposal"
+        }
+    }
+}

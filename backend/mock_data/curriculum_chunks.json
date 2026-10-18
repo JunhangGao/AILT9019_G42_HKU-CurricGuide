@@ -1,0 +1,102 @@
+[
+    {
+        "source_id": 1,
+        "section": "Major requirements",
+        "content": "To graduate with a major in Economics, a student must complete 72 credits of Economics courses, comprising the six core courses ECON1001, ECON1002, ECON1210, ECON2011, ECON2111 and ECON2210, plus at least 24 credits of advanced Economics electives at level 3000 or above.",
+        "curriculum_year": "2025-26",
+        "faculty": "Faculty of Business and Economics",
+        "programme": "Economics",
+        "programme_type": "major",
+        "keywords": "Economics major core courses credits requirements ECON1001 ECON1002 ECON1210 ECON2011 ECON2111 ECON2210"
+    },
+    {
+        "source_id": 1,
+        "section": "Core course list",
+        "content": "Economics core courses: ECON1001 Introduction to Economics I; ECON1002 Introduction to Economics II; ECON1210 Introductory Statistics for Economics and Finance; ECON2011 Intermediate Microeconomics; ECON2111 Intermediate Macroeconomics; ECON2210 Intermediate Econometrics.",
+        "curriculum_year": "2025-26",
+        "faculty": "Faculty of Business and Economics",
+        "programme": "Economics",
+        "programme_type": "major",
+        "keywords": "Economics major core course list ECON1001 ECON1002 ECON1210 ECON2011 ECON2111 ECON2210"
+    },
+    {
+        "source_id": 2,
+        "section": "Minor requirements",
+        "content": "To complete a minor in Statistics, a student must pass 36 credits of Statistics courses, including STAT1600 or STAT1601 (or equivalent), STAT2601 Probability and Statistics I, STAT2602 Probability and Statistics II, and 12 credits of level 3000 Statistics electives.",
+        "curriculum_year": "2025-26",
+        "faculty": "Faculty of Science",
+        "programme": "Statistics",
+        "programme_type": "minor",
+        "keywords": "Statistics minor requirements STAT1600 STAT1601 STAT2601 STAT2602 credits"
+    },
+    {
+        "source_id": 2,
+        "section": "Co-requisites and exemptions",
+        "content": "STAT2601 and STAT2602 are prerequisites for most level 3000 Statistics electives. Students who have already passed MATH2101 may be granted exemption from STAT1601.",
+        "curriculum_year": "2025-26",
+        "faculty": "Faculty of Science",
+        "programme": "Statistics",
+        "programme_type": "minor",
+        "keywords": "Statistics minor prerequisite STAT2601 STAT2602 exemption MATH2101"
+    },
+    {
+        "source_id": 3,
+        "section": "Prerequisites",
+        "content": "Prerequisite for ECON2011: ECON1001 Introduction to Economics I. Co-requisite: MATH1013 or MATH1851 (or equivalent). A student who has not satisfied the co-requisite must obtain instructor consent before enrolment.",
+        "curriculum_year": "2025-26",
+        "faculty": "Faculty of Business and Economics",
+        "programme": "Economics",
+        "programme_type": "course",
+        "keywords": "ECON2011 prerequisite ECON1001 co-requisite MATH1013 MATH1851 instructor consent"
+    },
+    {
+        "source_id": 3,
+        "section": "Course content",
+        "content": "ECON2011 Intermediate Microeconomics covers consumer theory, producer theory, market structures and welfare analysis, and is assessed by problem sets and a final examination.",
+        "curriculum_year": "2025-26",
+        "faculty": "Faculty of Business and Economics",
+        "programme": "Economics",
+        "programme_type": "course",
+        "keywords": "ECON2011 course content intermediate microeconomics assessment"
+    },
+    {
+        "source_id": 4,
+        "section": "Year 1 planning guidance",
+        "content": "A typical Year 1 for a student intending to declare Economics includes ECON1001 and ECON1002 together with one mathematics or statistics course, so that the Economics core can be finished by the end of Year 2.",
+        "curriculum_year": "2025-26",
+        "faculty": "Registry / Academic Services",
+        "programme": "Curriculum structure",
+        "programme_type": "policy",
+        "keywords": "Year 1 courses declare Economics ECON1001 ECON1002 mathematics statistics first year plan"
+    },
+    {
+        "source_id": 4,
+        "section": "Credit structure",
+        "content": "The HKU four-year undergraduate curriculum requires 240 credits in total, including 96 credits of major and minor study, 36 credits of Common Core, and 12 credits of English language study.",
+        "curriculum_year": "2025-26",
+        "faculty": "Registry / Academic Services",
+        "programme": "Curriculum structure",
+        "programme_type": "policy",
+        "keywords": "curriculum structure 240 credits major minor Common Core English requirement"
+    },
+    {
+        "source_id": 4,
+        "section": "Declaration of major",
+        "content": "Students declare or change their major through the HKU Student Information System (SIS) and faculty office after Year 1 or Year 2; declaration is subject to faculty approval and cannot be processed by any third-party tool.",
+        "curriculum_year": "2025-26",
+        "faculty": "Registry / Academic Services",
+        "programme": "Curriculum structure",
+        "programme_type": "policy",
+        "keywords": "declare major SIS faculty approval administrative process change of major"
+    },
+    {
+        "source_id": 5,
+        "section": "Major requirements (previous curriculum)",
+        "content": "Under the 2024-25 curriculum a major in Economics required 78 credits, including ECON1001, ECON1002, ECON2011, ECON2111 and ECON2210, and did not include the ECON1210 requirement that applies from 2025-26.",
+        "curriculum_year": "2024-25",
+        "faculty": "Faculty of Business and Economics",
+        "programme": "Economics",
+        "programme_type": "major",
+        "keywords": "Economics major 2024-25 78 credits ECON1001 ECON1002 ECON2011 ECON2111 ECON2210 previous curriculum"
+    }
+]

@@ -1,0 +1,194 @@
+@import url('https://fonts.googleapis.com/css2?family=Spectral:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 45 33% 98%;
+    --foreground: 220 46% 16%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 46% 16%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 46% 16%;
+
+    --primary: 216 60% 26%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 43 29% 94%;
+    --secondary-foreground: 220 46% 16%;
+
+    --muted: 43 29% 94%;
+    --muted-foreground: 222 16% 35%;
+
+    --accent: 211 53% 94%;
+    --accent-foreground: 216 60% 26%;
+
+    --destructive: 3 59% 40%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 38 19% 83%;
+    --input: 38 19% 83%;
+    --ring: 216 60% 26%;
+
+    --radius: 0.25rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Spectral', Georgia, serif;
+    color: #16243d;
+  }
+
+  code,
+  kbd,
+  pre {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1b3a6b;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Spectral', Georgia, serif;
+  }
+
+  .font-mono-code {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  /* Small-caps section label used across every panel. */
+  .label-caps {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #4a5468;
+  }
+
+  .paper-card {
+    background: #ffffff;
+    border: 1px solid #dcd7cc;
+    border-radius: 6px;
+  }
+
+  /* Outcome rails: the visual language that separates grounded answers from refusals. */
+  .rail {
+    border-left-width: 4px;
+    border-left-style: solid;
+  }
+
+  .rail-answered {
+    border-left-color: #1f6f5c;
+  }
+
+  .rail-refused {
+    border-left-color: #a3312a;
+  }
+
+  .rail-unknown {
+    border-left-color: #b4741a;
+  }
+
+  /* Tabular course lists inside answers. */
+  .answer-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+
+  .answer-body th,
+  .answer-body td {
+    border: 1px solid #dcd7cc;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .answer-body th {
+    background: #f4f1ea;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #4a5468;
+  }
+
+  .answer-body p {
+    margin: 0 0 12px;
+  }
+
+  .answer-body ul,
+  .answer-body ol {
+    margin: 0 0 12px 20px;
+  }
+
+  .answer-body ul {
+    list-style: disc;
+  }
+
+  .answer-body ol {
+    list-style: decimal;
+  }
+
+  .answer-body li {
+    margin-bottom: 6px;
+  }
+
+  .answer-body code {
+    background: #f4f1ea;
+    border: 1px solid #dcd7cc;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 13px;
+  }
+
+  .answer-body h3 {
+    font-size: 17px;
+    margin: 18px 0 8px;
+  }
+
+  .answer-body em {
+    color: #4a5468;
+  }
+}
+
+/* Thinking indicator for the composer's retrieval/synthesis states. */
+@keyframes compass-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.compass-dot {
+  animation: compass-dot 900ms ease-in-out infinite;
+}

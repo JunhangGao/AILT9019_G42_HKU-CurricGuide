@@ -1,0 +1,51 @@
+{
+    "title": "qa_history",
+    "description": "Per-student question history with the generated answer, intent label and citations.",
+    "type": "object",
+    "required": [
+        "user_id",
+        "question"
+    ],
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "Auto increment primary key"
+        },
+        "user_id": {
+            "type": "string",
+            "description": "Owner of this history row, managed by the platform"
+        },
+        "question": {
+            "type": "string",
+            "description": "Student question"
+        },
+        "answer": {
+            "type": "string",
+            "description": "Generated or refused answer"
+        },
+        "intent": {
+            "type": "string",
+            "description": "One of: normal, out_of_corpus, administrative, personal_case, irrelevant"
+        },
+        "citations": {
+            "type": "string",
+            "description": "JSON string array of citation objects"
+        },
+        "curriculum_year": {
+            "type": "string",
+            "description": "Curriculum year filter used"
+        },
+        "source_mode": {
+            "type": "string",
+            "description": "One of: live, cached, rule"
+        },
+        "retrieval_score": {
+            "type": "string",
+            "description": "Best retrieval score for the query"
+        },
+        "status": {
+            "type": "string",
+            "description": "One of: answered, refused, error"
+        }
+    }
+}

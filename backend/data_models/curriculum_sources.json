@@ -1,0 +1,55 @@
+{
+    "title": "curriculum_sources",
+    "description": "Official HKU faculty/department handbook documents that form the fixed curriculum corpus, each labelled with its curriculum year.",
+    "type": "object",
+    "required": [
+        "title",
+        "faculty",
+        "programme",
+        "programme_type",
+        "curriculum_year",
+        "source_url"
+    ],
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "Auto increment primary key"
+        },
+        "title": {
+            "type": "string",
+            "description": "Official document title, e.g. 'BSc Economics Major Requirements'"
+        },
+        "faculty": {
+            "type": "string",
+            "description": "HKU faculty or department name"
+        },
+        "programme": {
+            "type": "string",
+            "description": "Programme name, e.g. Economics, Statistics"
+        },
+        "programme_type": {
+            "type": "string",
+            "description": "One of: major, minor, course, policy"
+        },
+        "curriculum_year": {
+            "type": "string",
+            "description": "Curriculum year label, e.g. 2025-26"
+        },
+        "source_url": {
+            "type": "string",
+            "description": "Official handbook / faculty website URL"
+        },
+        "source_type": {
+            "type": "string",
+            "description": "One of: handbook page, pdf, syllabus"
+        },
+        "is_demo": {
+            "type": "boolean",
+            "description": "True when the entry is teacher-provided demo seed data, not verified official text"
+        },
+        "notes": {
+            "type": "string",
+            "description": "Curator note about coverage or caveats"
+        }
+    }
+}
