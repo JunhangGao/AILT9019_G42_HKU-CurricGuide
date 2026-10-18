@@ -32,9 +32,7 @@ For anyone who just wants to open the interface.
 
 ### ▶️ Then
 
-1. Put `seed_demo.py` in `backend/`
-2. Put `start.bat` in the project root (next to `frontend` and `backend`)
-3. Double-click `start.bat`
+Double-click `start.bat` in the project root.
 
 The script will:
 
@@ -201,9 +199,7 @@ HKUCurricGuide 从固定的 handbook 语料库回答 HKU 主修 / 辅修要求�
 
 ### ▶️ 然后
 
-1. 把 `seed_demo.py` 放进 `backend/`
-2. 把 `start.bat` 放在项目根目录（和 `frontend`、`backend` 同级）
-3. 双击 `start.bat`
+在项目根目录双击 `start.bat`。
 
 脚本会自动：
 
@@ -332,4 +328,3 @@ py seed_demo.py
 
 Made for AILT9019 · Group 42  
 问清楚。引准确。不猜测。✨
-```
