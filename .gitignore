@@ -25,3 +25,5 @@ logs/
 !.vscode/extensions.json
 .idea/
 .DS_Store
+backend/demo.db
+*.db
