@@ -16,7 +16,7 @@ Every answer is grounded in loaded sources. If the corpus does not cover somethi
 |---|---|
 | 🖥️ Frontend | Vite + React + TypeScript + Tailwind |
 | ⚙️ Backend | FastAPI + SQLAlchemy (SQLite for local use) |
-| 🚀 One-click start | Double-click `start.bat` |
+| 🚀 One-click start | `start.bat` (Windows) · `start.sh` (macOS / Linux) |
 | 🌐 Defaults | Frontend `http://localhost:3000` · Backend `http://localhost:8001` |
 
 ---
@@ -27,22 +27,32 @@ For anyone who just wants to open the interface.
 
 ### 📦 Install once
 
-1. [Python 3](https://www.python.org/downloads/) — tick **Add python.exe to PATH**
+1. [Python 3.10+](https://www.python.org/downloads/) — Windows: tick **Add python.exe to PATH**.
+   The backend uses Python 3.10 syntax, so 3.9 will not start.
 2. [Node.js LTS](https://nodejs.org)
+
+> **macOS:** the `python3` that ships with macOS (or Xcode Command Line Tools) is 3.9, which is too old. Install Python 3.12 from [python.org](https://www.python.org/downloads/) or run `brew install python@3.12`. `start.sh` picks the first Python 3.10+ it finds, and tells you if there is none.
 
 ### ▶️ Then
 
-Double-click `start.bat` in the project root.
+| OS | How to start |
+|---|---|
+| Windows | Double-click `start.bat` |
+| macOS / Linux | `chmod +x start.sh && ./start.sh` (the `chmod` is only needed once) |
 
 The script will:
 
-- ✅ Check your environment
+- ✅ Check your environment (Python 3.10+, Node.js, pnpm)
 - ✅ Create a virtual environment and install dependencies
 - ✅ Build the database and load the demo corpus
-- ✅ Open two windows for the backend and frontend
+- ✅ Start the backend and frontend
 - ✅ Open your browser
 
-Leave those two windows open. Closing them stops the app.
+**Windows:** two new windows open — leave them open, closing them stops the app.
+
+**macOS / Linux:** both services run in the terminal you started from. Press `Ctrl-C` to stop them. Logs go to `logs/backend.log` and `logs/frontend.log`.
+
+Need different ports? Run `BACKEND_PORT=8002 FRONTEND_PORT=3001 ./start.sh` (macOS / Linux), or edit the two `set` lines in `start.bat` (Windows).
 
 ---
 
@@ -50,29 +60,50 @@ Leave those two windows open. Closing them stops the app.
 
 ### Backend
 
-```bash
+**Windows (cmd):**
+
+```bat
 cd backend
 py -m venv .venv
-source .venv/Scripts/activate
-# Windows cmd: .venv\Scripts\activate.bat
-
+.venv\Scripts\activate.bat
 py -m pip install -r requirements.txt
-
 set DATABASE_URL=sqlite+aiosqlite:///./demo.db
 py seed_demo.py
 set PORT=8001
 py main.py
 ```
 
-### Frontend
-
-In a second terminal:
+**macOS / Linux:**
 
 ```bash
+cd backend
+python3.12 -m venv .venv          # any Python 3.10+; adjust the name to what you have
+source .venv/bin/activate
+pip install -r requirements.txt
+export DATABASE_URL="sqlite+aiosqlite:///./demo.db"
+python seed_demo.py
+PORT=8001 python main.py
+```
+
+### Frontend
+
+In a second terminal.
+
+**Windows (cmd):**
+
+```bat
 cd frontend
 pnpm install
 set BACKEND_PORT=8001
 pnpm run dev
+```
+
+**macOS / Linux:**
+
+```bash
+cd frontend
+pnpm install
+BACKEND_PORT=8001 pnpm run dev
 ```
 
 Open the URL shown in the terminal (default `http://localhost:3000`).
@@ -101,6 +132,7 @@ Example: backend on `8002` means the frontend starts with `BACKEND_PORT=8002`.
 ```text
 HKUCurricGuide/
 ├── start.bat                 # One-click start (Windows)
+├── start.sh                  # One-click start (macOS / Linux)
 ├── frontend/                 # UI
 │   └── src/pages/            # Home / Ask / Corpus / Evaluation / How to use
 └── backend/
@@ -146,13 +178,23 @@ The frontend proxy port and the backend port do not match. Start the frontend wi
 The database has not been seeded. From `backend`:
 
 ```bash
+# macOS / Linux
+DATABASE_URL="sqlite+aiosqlite:///./demo.db" python seed_demo.py
+```
+
+```bat
+REM Windows
 set DATABASE_URL=sqlite+aiosqlite:///./demo.db
 py seed_demo.py
 ```
 
 **`node: command not found` or `py: command not found`**
 
-Python or Node is missing, or the terminal was not restarted after install. Install both, then open a new terminal.
+Python or Node is missing, or the terminal was not restarted after install. Install both, then open a new terminal. On macOS / Linux the interpreter is usually `python3`, not `py`.
+
+**`TypeError: unsupported operand type(s) for |` or `TypeError: dataclass() got an unexpected keyword argument 'slots'`**
+
+You are running Python 3.9 or older; the backend needs 3.10+. Check with `python3 --version` and install a newer Python (macOS: `brew install python@3.12`).
 
 **Port already in use**
 
@@ -183,7 +225,7 @@ HKUCurricGuide 从固定的 handbook 语料库回答 HKU 主修 / 辅修要求�
 |---|---|
 | 🖥️ 前端 | Vite + React + TypeScript + Tailwind |
 | ⚙️ 后端 | FastAPI + SQLAlchemy（本地用 SQLite） |
-| 🚀 一键启动 | 双击 `start.bat` |
+| 🚀 一键启动 | `start.bat`（Windows）· `start.sh`（macOS / Linux） |
 | 🌐 默认地址 | 前端 `http://localhost:3000` · 后端 `http://localhost:8001` |
 
 ---
@@ -194,22 +236,31 @@ HKUCurricGuide 从固定的 handbook 语料库回答 HKU 主修 / 辅修要求�
 
 ### 📦 只要装一次
 
-1. [Python 3](https://www.python.org/downloads/)（安装时勾选 **Add python.exe to PATH**）
+1. [Python 3.10+](https://www.python.org/downloads/)（Windows 安装时勾选 **Add python.exe to PATH**）。后端用了 Python 3.10 的语法，3.9 启动不了。
 2. [Node.js LTS](https://nodejs.org)
+
+> **macOS 注意：** macOS 自带（或 Xcode Command Line Tools 提供）的 `python3` 是 3.9，版本不够。请从 [python.org](https://www.python.org/downloads/) 安装 Python 3.12，或运行 `brew install python@3.12`。`start.sh` 会自动挑选第一个 3.10+ 的解释器，找不到时会明确报错。
 
 ### ▶️ 然后
 
-在项目根目录双击 `start.bat`。
+| 系统 | 启动方式 |
+|---|---|
+| Windows | 双击 `start.bat` |
+| macOS / Linux | `chmod +x start.sh && ./start.sh`（`chmod` 只需执行一次） |
 
 脚本会自动：
 
-- ✅ 检查环境
+- ✅ 检查环境（Python 3.10+、Node.js、pnpm）
 - ✅ 建虚拟环境、装依赖
 - ✅ 建库并灌入 demo 语料
-- ✅ 另开两个窗口启动前后端
+- ✅ 启动前后端
 - ✅ 打开浏览器
 
-两个新窗口要留着，关掉就停了。
+**Windows：** 会另开两个窗口，要留着，关掉就停了。
+
+**macOS / Linux：** 前后端都在当前终端里跑，按 `Ctrl-C` 一起停掉。日志在 `logs/backend.log` 和 `logs/frontend.log`。
+
+想换端口？macOS / Linux 运行 `BACKEND_PORT=8002 FRONTEND_PORT=3001 ./start.sh`；Windows 改 `start.bat` 里那两行 `set`。
 
 ---
 
@@ -217,29 +268,50 @@ HKUCurricGuide 从固定的 handbook 语料库回答 HKU 主修 / 辅修要求�
 
 ### 后端
 
-```bash
+**Windows (cmd)：**
+
+```bat
 cd backend
 py -m venv .venv
-source .venv/Scripts/activate
-# Windows cmd: .venv\Scripts\activate.bat
-
+.venv\Scripts\activate.bat
 py -m pip install -r requirements.txt
-
 set DATABASE_URL=sqlite+aiosqlite:///./demo.db
 py seed_demo.py
 set PORT=8001
 py main.py
 ```
 
-### 前端
-
-另开一个终端：
+**macOS / Linux：**
 
 ```bash
+cd backend
+python3.12 -m venv .venv          # 任意 3.10+ 版本，按你装的名字改
+source .venv/bin/activate
+pip install -r requirements.txt
+export DATABASE_URL="sqlite+aiosqlite:///./demo.db"
+python seed_demo.py
+PORT=8001 python main.py
+```
+
+### 前端
+
+另开一个终端。
+
+**Windows (cmd)：**
+
+```bat
 cd frontend
 pnpm install
 set BACKEND_PORT=8001
 pnpm run dev
+```
+
+**macOS / Linux：**
+
+```bash
+cd frontend
+pnpm install
+BACKEND_PORT=8001 pnpm run dev
 ```
 
 浏览器打开终端里显示的地址（默认 `http://localhost:3000`）。
@@ -267,6 +339,7 @@ pnpm run dev
 ```text
 HKUCurricGuide/
 ├── start.bat                 # 一键启动（Windows）
+├── start.sh                  # 一键启动（macOS / Linux）
 ├── frontend/                 # 界面
 │   └── src/pages/            # 首页 / Ask / Corpus / Evaluation / How to use
 └── backend/
@@ -312,13 +385,23 @@ HKUCurricGuide/
 还没灌库。在 `backend` 里跑一次：
 
 ```bash
+# macOS / Linux
+DATABASE_URL="sqlite+aiosqlite:///./demo.db" python seed_demo.py
+```
+
+```bat
+REM Windows
 set DATABASE_URL=sqlite+aiosqlite:///./demo.db
 py seed_demo.py
 ```
 
 **`node: command not found` / `py: command not found`**
 
-环境没装好，或装完没重启终端。先装 Python 和 Node，再开一个新终端。
+环境没装好，或装完没重启终端。先装 Python 和 Node，再开一个新终端。macOS / Linux 上的解释器通常叫 `python3`，不是 `py`。
+
+**`TypeError: unsupported operand type(s) for |` 或 `TypeError: dataclass() got an unexpected keyword argument 'slots'`**
+
+用的是 Python 3.9 或更老的版本，后端需要 3.10+。用 `python3 --version` 确认，然后装新版本（macOS：`brew install python@3.12`）。
 
 **端口被占用**
 
