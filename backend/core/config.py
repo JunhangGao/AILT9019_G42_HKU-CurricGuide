@@ -15,9 +15,9 @@ logger = logging.getLogger(__name__)
 
 class Settings(BaseSettings):
     # Application
-    app_name: str = "FastAPI Modular Template"
+    app_name: str = "HKUCurricGuide"
     debug: bool = False
-    version: str = "1.0.0"
+    version: str = "1.4.0"
 
     # Server
     host: str = "0.0.0.0"

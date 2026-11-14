@@ -86,9 +86,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="FastAPI Modular Template",
-    description="A best-practice FastAPI template with modular architecture",
-    version="1.0.0",
+    title=settings.app_name,
+    description="Year-filtered HKU curriculum lookup with cited source notes",
+    version=settings.version,
     lifespan=lifespan,
 )
 
@@ -198,7 +198,7 @@ async def general_exception_handler(request: Request, exc: Exception):
 
 @app.get("/")
 def root():
-    return {"message": "FastAPI Modular Template is running"}
+    return {"message": f"{settings.app_name} is running", "version": settings.version}
 
 
 @app.get("/health")
