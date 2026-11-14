@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.config import settings
 from models.cached_answers import Cached_answers
 from models.curriculum_chunks import Curriculum_chunks
 from models.curriculum_sources import Curriculum_sources
@@ -22,7 +23,7 @@ from services.aihub import AIHubService
 
 logger = logging.getLogger(__name__)
 
-ANSWER_MODEL = "gpt-5.5"
+ANSWER_MODEL = settings.curriculum_answer_model.strip() or "gpt-5.5"
 
 RETRIEVAL_MIN_SCORE = 0.12
 
@@ -406,6 +407,8 @@ async def generate_grounded_answer(
     coverage: Dict[str, Any],
 ) -> Dict[str, Any]:
     """Ask the live model to synthesise an answer strictly from the retrieved passages."""
+    if "maas.aliyuncs.com" in settings.app_ai_base_url and not settings.curriculum_answer_model.strip():
+        raise ValueError("Set CURRICULUM_ANSWER_MODEL to an allowed model from the course Ed announcement.")
     service = AIHubService()
     system_prompt = (
         "You are an HKU curriculum lookup assistant. You answer ONLY from the numbered source passages "
@@ -427,6 +430,7 @@ async def generate_grounded_answer(
     request = GenTxtRequest(
         messages=[ChatMessage(role="system", content=system_prompt), ChatMessage(role="user", content=user_prompt)],
         model=ANSWER_MODEL,
+        temperature=0.0,
     )
     response = await service.gentxt(request)
     payload = _parse_payload(response.content or "")
