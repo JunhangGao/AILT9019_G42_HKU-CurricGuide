@@ -60,7 +60,7 @@ const CitationList = ({ citations }: CitationListProps) => {
             className="mt-3 border-l-[3px] border-l-[#1F6F5C] bg-[#FBFAF7] px-4 py-3"
           >
             <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="label-caps">Verbatim passage [{index + 1}]</span>
+              <span className="label-caps">Corpus passage [{index + 1}]</span>
               <span className="font-mono-code rounded-full border border-[#C4BDAD] px-2 py-0.5 text-[12px] text-[#4A5468]">
                 {citation.curriculum_year}
               </span>

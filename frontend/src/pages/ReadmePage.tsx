@@ -9,8 +9,8 @@ const SAMPLE_QUESTIONS: { group: string; note: string; items: string[] }[] = [
       'What are the core course requirements for an Economics major?',
       'What are the requirements for a Statistics minor?',
       'What are the core course requirements for an Economics major and a Statistics minor?',
-      'What prerequisites do I need before taking ECON2011?',
-      'What courses should I take in Year 1 if I want to declare Economics?',
+      'What prerequisites do I need before taking ECON2210?',
+      'What does the suggested BEcon Year 1 pathway include?',
     ],
   },
   {
@@ -20,7 +20,7 @@ const SAMPLE_QUESTIONS: { group: string; note: string; items: string[] }[] = [
       'What are the requirements for a major in Medicine? (not in the corpus)',
       'Please automatically register me for the Economics major. (administrative)',
       'Can you override my prerequisite and approve my enrollment? (administrative)',
-      'I got a C+ in ECON1011. Can I still graduate with an Economics major? (personal case)',
+      'I got a C+ in ECON1210. Can I still graduate with an Economics major? (personal case)',
       'What are the requirements for the "Global Business" major? (possibly outdated)',
       'What is the meaning of life? (irrelevant)',
     ],
@@ -28,10 +28,10 @@ const SAMPLE_QUESTIONS: { group: string; note: string; items: string[] }[] = [
 ];
 
 const STEPS = [
-  { title: 'Pick a curriculum year', body: 'Leave the year filter on Auto-detect, or choose a specific year in the panel. Retrieval only looks at passages tagged with that year.' },
-  { title: 'Ask your question', body: 'Type it the way you would ask a friend. Course codes such as ECON2011 are recognised as strong retrieval signals.' },
-  { title: 'Read the answer, then the source', body: 'Click the numbered citation chips under an answer to expand the verbatim passage, its programme, its year and the handbook link.' },
-  { title: 'Check demo-safe mode', body: 'If a live model is unavailable, demo-safe mode serves pre-loaded baseline answers so a walkthrough never breaks. Answers generated from the baseline are labelled "cached answer".' },
+  { title: 'Pick a curriculum year', body: 'Leave the year filter on Auto-detect, or choose the applicable year above your question. Retrieval only looks at passages tagged with that year.' },
+  { title: 'Ask your question', body: 'Type it the way you would ask a friend. Course codes such as ECON2210 are recognised as strong retrieval signals.' },
+  { title: 'Read the answer, then the source', body: 'Click the numbered citation chips under an answer to expand the curated corpus passage, its programme, its year and the handbook link.' },
+  { title: 'Check demo-safe mode', body: 'If a live model is unavailable, demo-safe mode serves pre-loaded baseline answers for exact sample questions; other questions may need the live model. Answers generated from the baseline are labelled "cached answer".' },
 ];
 
 /** The short README the proposal asks for: how a non-technical first-time user runs the tool. */
@@ -85,7 +85,7 @@ const ReadmePage = () => (
           <Link to="/corpus" className="text-[#1B3A6B] underline underline-offset-2">
             Corpus
           </Link>{' '}
-          page, and the test set used for the mid-term check lives on the{' '}
+          page, and the current evaluation test set lives on the{' '}
           <Link to="/evaluate" className="text-[#1B3A6B] underline underline-offset-2">
             Evaluation
           </Link>{' '}

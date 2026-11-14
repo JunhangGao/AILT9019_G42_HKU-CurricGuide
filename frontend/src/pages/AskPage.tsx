@@ -10,7 +10,7 @@ import { AskResult, Coverage, askQuestion, errorText, fetchCoverage } from '@/li
 const EXAMPLES = [
   'What are the core course requirements for an Economics major?',
   'What are the requirements for a Statistics minor?',
-  'What prerequisites do I need before taking ECON2011?',
+  'What prerequisites do I need before taking ECON2210?',
 ];
 
 interface Exchange {
@@ -81,6 +81,7 @@ const AskPage = () => {
         </h1>
         <p className="mt-1 max-w-[72ch] text-[15px] text-[#4A5468]">
           Ask about a major, minor or course. Check the answer alongside its source passages.
+          Source notes are summaries; verify requirements in the linked official documents.
         </p>
       </div>
 

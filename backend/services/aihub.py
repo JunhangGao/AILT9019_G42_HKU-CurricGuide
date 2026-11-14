@@ -92,6 +92,8 @@ class AIHubService:
             self.client = AsyncOpenAI(
                 api_key=settings.app_ai_key,
                 base_url=settings.app_ai_base_url.rstrip("/"),
+                timeout=60.0,
+                max_retries=0,
             )
 
     def _require_ai_client(self) -> "AsyncOpenAI":
@@ -129,6 +131,7 @@ class AIHubService:
                     temperature=request.temperature,
                     max_tokens=request.max_tokens,
                     stream=False,
+                    **({"extra_body": {"enable_thinking": request.enable_thinking}} if request.enable_thinking is not None else {}),
                 )
             )
 

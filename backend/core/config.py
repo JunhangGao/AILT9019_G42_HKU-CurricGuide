@@ -1,21 +1,31 @@
 import logging
 import os
+from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Resolve independently of the terminal directory. Shell/deployment variables win.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
     # Application
-    app_name: str = "FastAPI Modular Template"
+    app_name: str = "HKUCurricGuide"
     debug: bool = False
-    version: str = "1.0.0"
+    version: str = "1.4.0"
 
     # Server
     host: str = "0.0.0.0"
     port: int = 8000
+
+    app_ai_base_url: str = ""
+    app_ai_key: str = Field(default="", repr=False)
+    curriculum_answer_model: str = ""
 
     # AWS Lambda Configuration
     is_lambda: bool = False

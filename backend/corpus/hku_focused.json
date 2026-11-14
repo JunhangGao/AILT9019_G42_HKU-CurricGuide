@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "bundle_id": "hku-focused-2025-v1",
+  "sources": [
+    {
+      "key": "econ-second-2025-26",
+      "title": "FBE major/minor requirements — 2025-26 intake",
+      "programme": "Economics",
+      "programme_type": "major",
+      "faculty": "HKU Business School",
+      "curriculum_year": "2025-26",
+      "source_url": "https://ug.hkubs.hku.hk/f/page/2400/264079/Major%20and%20Minor%20Programmes%202025-26.pdf",
+      "source_type": "pdf",
+      "retrieved_on": "2026-11-14",
+      "sha256": "9d6a154e5c312f86f92baea3306405fce9ecd1cb7304b1a259c6fc21ea8a24fc",
+      "scope": "Applies to non-FBE students in the 2025-26 intake. Economics major/minor facts only; other programmes in the PDF are not loaded.",
+      "notes": "Curated factual notes from official source; not verbatim handbook quotations. AI-assisted extraction; team human review pending. Applies to non-FBE students in the 2025-26 intake. Economics major/minor facts only; other programmes in the PDF are not loaded.",
+      "chunks": [
+        {
+          "section": "p.2 — major credits",
+          "content": "Economics second major: 78 credits total; 60 credits in prescribed courses and 18 credits in Economics disciplinary electives. Each prescribed course or choice slot carries 6 credits.",
+          "keywords": "Economics major credits requirements core"
+        },
+        {
+          "section": "p.2 — faculty and mathematics requirements",
+          "content": "Economics major prescribed courses: ACCT1101, ECON1210, FINA1310; statistics choice: ECON1280 or IIMT1640; mathematics choice: MATH1009 or MATH1013. MATH1009 is unavailable to Engineering and Science students. Titles: ACCT1101 Introduction to financial accounting; ECON1210 Introductory microeconomics; FINA1310 Corporate finance; ECON1280 Analysis of economic data; IIMT1640 Probability and statistics for business; MATH1009 Basic mathematics for business and economics; MATH1013 University mathematics II.",
+          "keywords": "Economics major core statistics mathematics requirements"
+        },
+        {
+          "section": "p.2 — disciplinary requirements",
+          "content": "Economics major further prescribed courses: ECON1220, ECON2210, ECON2220, ECON2280 and ECON4200. ECON4200 is the capstone. Titles: ECON1220 Introductory macroeconomics; ECON2210 Intermediate microeconomics; ECON2220 Intermediate macroeconomics; ECON2280 Introductory econometrics; ECON4200 Senior seminar in economics and finance.",
+          "keywords": "Economics major core course list capstone"
+        },
+        {
+          "section": "p.9 — Economics minor",
+          "content": "Economics minor: 36 credits. Required: ECON1210, ECON1220, ECON2210, ECON2220; MATH1009 or MATH1013; and one 6-credit Economics disciplinary elective. The MATH1009 faculty restriction also applies.",
+          "keywords": "Economics minor requirements credits"
+        }
+      ]
+    },
+    {
+      "key": "econ-second-2024-25",
+      "title": "FBE major/minor requirements — 2024-25 intake",
+      "programme": "Economics",
+      "programme_type": "major",
+      "faculty": "HKU Business School",
+      "curriculum_year": "2024-25",
+      "source_url": "https://ug.hkubs.hku.hk/f/page/2400/264079/Major%20and%20Minor%20Programmes%202024-25.pdf",
+      "source_type": "pdf",
+      "retrieved_on": "2026-11-14",
+      "sha256": "e1b4a74e07a11b6326256497217c17fe3f466d8de20e62a928366c86e551cf0e",
+      "scope": "Applies to non-FBE students in the 2024-25 intake. Economics major/minor facts only; other programmes in the PDF are not loaded.",
+      "notes": "Curated factual notes from official source; not verbatim handbook quotations. AI-assisted extraction; team human review pending. Applies to non-FBE students in the 2024-25 intake. Economics major/minor facts only; other programmes in the PDF are not loaded.",
+      "chunks": [
+        {
+          "section": "p.2 — major credits",
+          "content": "Economics second major: 78 credits total; 60 credits in prescribed courses and 18 credits in Economics disciplinary electives. Each prescribed course or choice slot carries 6 credits.",
+          "keywords": "Economics major credits requirements core"
+        },
+        {
+          "section": "p.2 — faculty and mathematics requirements",
+          "content": "Economics major prescribed courses: ACCT1101, ECON1210, FINA1310; statistics choice: ECON1280, IIMT1640 or STAT1603; mathematics choice: MATH1009 or MATH1013. MATH1009 is unavailable to Engineering and Science students. Titles: ACCT1101 Introduction to financial accounting; ECON1210 Introductory microeconomics; FINA1310 Corporate finance; ECON1280 Analysis of economic data; IIMT1640 Probability and statistics for business; MATH1009 Basic mathematics for business and economics; MATH1013 University mathematics II. STAT1603 Introductory statistics.",
+          "keywords": "Economics major core statistics mathematics requirements"
+        },
+        {
+          "section": "p.2 — disciplinary requirements",
+          "content": "Economics major further prescribed courses: ECON1220, ECON2210, ECON2220, ECON2280 and ECON4200. ECON4200 is the capstone. Titles: ECON1220 Introductory macroeconomics; ECON2210 Intermediate microeconomics; ECON2220 Intermediate macroeconomics; ECON2280 Introductory econometrics; ECON4200 Senior seminar in economics and finance.",
+          "keywords": "Economics major core course list capstone"
+        },
+        {
+          "section": "p.9 — Economics minor",
+          "content": "Economics minor: 36 credits. Required: ECON1210, ECON1220, ECON2210, ECON2220; MATH1009 or MATH1013; and one 6-credit Economics disciplinary elective. The MATH1009 faculty restriction also applies.",
+          "keywords": "Economics minor requirements credits"
+        }
+      ]
+    },
+    {
+      "key": "statistics-minor-2025",
+      "title": "Statistics minor — 2025 and 2026 admission cohorts",
+      "programme": "Statistics",
+      "programme_type": "minor",
+      "faculty": "School of Computing and Data Science",
+      "curriculum_year": "2025-26",
+      "source_url": "https://saasweb.hku.hk/courses/202526/Minor_ST_2025.html",
+      "source_type": "handbook page",
+      "retrieved_on": "2026-11-14",
+      "sha256": "d75b1e7b8d375defed3a56f364bad4222429c8e4b2bdaa8be33ae75354ee0780",
+      "scope": "The source explicitly covers 2025 and 2026 admissions; this bundle indexes the 2025 intake under 2025-26. The SDST prefix is retained exactly; no automatic STAT/SDST equivalence is asserted.",
+      "notes": "Curated factual notes from official source; not verbatim handbook quotations. AI-assisted extraction; team human review pending. The source explicitly covers 2025 and 2026 admissions; this bundle indexes the 2025 intake under 2025-26. The SDST prefix is retained exactly; no automatic STAT/SDST equivalence is asserted.",
+      "chunks": [
+        {
+          "section": "Required courses — credits",
+          "content": "Statistics minor: 48 credits, split into 24 introductory-level and 24 advanced-level credits. These are disciplinary elective selections, not a fixed list of compulsory courses.",
+          "keywords": "Statistics minor requirements credits introductory advanced"
+        },
+        {
+          "section": "Introductory-level options",
+          "content": "Choose at least 24 credits from MATH1013, MATH2014, SDST1018, SDST1600, SDST2601, SDST2602 and SDST2604. Each is 6 credits.",
+          "keywords": "Statistics minor introductory course options math probability data"
+        },
+        {
+          "section": "Advanced-level options — part 1",
+          "content": "Advanced options (6 credits each): SDST3021, SDST3600, SDST3602, SDST3603, SDST3604, SDST3606, SDST3607, SDST3608, SDST3612 and SDST3613.",
+          "keywords": "Statistics minor advanced elective options"
+        },
+        {
+          "section": "Advanced-level options — part 2",
+          "content": "Further advanced options (6 credits each): SDST3617, SDST3620, SDST3621, SDST3655, SDST4601, SDST4602, SDST4610, SDST4611 and SDST4613. At least 24 advanced credits must be selected overall.",
+          "keywords": "Statistics minor advanced elective options"
+        },
+        {
+          "section": "Impermissible combinations",
+          "content": "Statistics minor is incompatible with Bachelor of Statistics, Major in Decision Analytics, Major in Risk Management, Major in Statistics and Minor in Risk Management.",
+          "keywords": "Statistics minor impermissible combinations eligibility"
+        },
+        {
+          "section": "Note — overlap and responsibility",
+          "content": "Credits cannot be double counted. Shared disciplinary-core courses between this minor and the primary major/programme require replacement credits stipulated by the minor. Students remain responsible for prerequisites and completion of their declared minor.",
+          "keywords": "Statistics minor double counting overlapping replacement prerequisites"
+        }
+      ]
+    },
+    {
+      "key": "econ2210-2025",
+      "title": "ECON2210 Intermediate Microeconomics — 2025-2026 course outline",
+      "programme": "Economics",
+      "programme_type": "course",
+      "faculty": "HKU Business School",
+      "curriculum_year": "2025-26",
+      "source_url": "https://ug.hkubs.hku.hk/f/course/255236/25_26-ECON2210.pdf",
+      "source_type": "pdf",
+      "retrieved_on": "2026-11-14",
+      "sha256": "ae4860e2fb911bcb6e05c96a738d4060eb280cf346e93f128b037fb3092da620",
+      "scope": "Teaching year 2025-2026, not an admission-cohort rule. Course-outline sections only; instructor contact information is excluded.",
+      "notes": "Curated factual notes from official source; not verbatim handbook quotations. AI-assisted extraction; team human review pending. Teaching year 2025-2026, not an admission-cohort rule. Course-outline sections only; instructor contact information is excluded.",
+      "chunks": [
+        {
+          "section": "p.1 — prerequisites",
+          "content": "ECON2210 prerequisite: ECON1210. Mathematics: a pass in MATH1009, MATH1011 or MATH1013, or concurrent registration in one of these mathematics courses.",
+          "keywords": "ECON2210 prerequisites prerequisite concurrent mathematics"
+        },
+        {
+          "section": "p.1 — mutually exclusive course",
+          "content": "ECON2210 is mutually exclusive with ECON2211. The outline lists ECON2210 as compulsory for BEcon and BEcon&Fin majors and available as a free elective.",
+          "keywords": "ECON2210 ECON2211 mutually exclusive course"
+        },
+        {
+          "section": "p.1 — course topics",
+          "content": "ECON2210 topics may include consumer choice, uncertainty, game theory, firms, market structures and information economics.",
+          "keywords": "ECON2210 course content topics"
+        }
+      ]
+    },
+    {
+      "key": "becon-2025",
+      "title": "BEcon syllabuses — 2025-26 intake and thereafter",
+      "programme": "Economics",
+      "programme_type": "policy",
+      "faculty": "HKU Business School",
+      "curriculum_year": "2025-26",
+      "source_url": "https://ug.hkubs.hku.hk/f/curriculum/255026/BEcon_Syllabuses%202025-26.pdf",
+      "source_type": "pdf",
+      "retrieved_on": "2026-11-14",
+      "sha256": "d4c2262e9496f4659bf1f17d00dcab38dc4721b7f8f99b9d24a1ea36391be160",
+      "scope": "BEcon degree syllabus, not a generic requirement for all HKU degrees. The PDF is marked subject to approval; confirm with the faculty.",
+      "notes": "Curated factual notes from official source; not verbatim handbook quotations. AI-assisted extraction; team human review pending. BEcon degree syllabus, not a generic requirement for all HKU degrees. The PDF is marked subject to approval; confirm with the faculty.",
+      "chunks": [
+        {
+          "section": "p.1 — degree credit structure",
+          "content": "BEcon degree: 240 credits. UG5: 54 credits, including 12 language, 36 Common Core and 6 AI Literacy credits. Economics major: 78 credits (60 core plus 18 disciplinary electives). Free electives: 108 credits.",
+          "keywords": "Economics BEcon degree credit structure major requirements"
+        },
+        {
+          "section": "p.1 — advanced Economics credits",
+          "content": "BEcon Economics major requires at least 42 advanced-level credits. ECON2210, ECON2220, ECON2280 and ECON4200 provide 24 core credits; the other 18 are Economics disciplinary electives.",
+          "keywords": "Economics advanced credits electives requirements"
+        },
+        {
+          "section": "p.1 — faculty-core overlap",
+          "content": "Within the BEcon syllabus, faculty-core courses shared with a second FBE major need not be repeated. Equivalent credits must instead be completed as free electives. This is not a blanket permission to double count a Statistics minor.",
+          "keywords": "Economics BEcon double major faculty core overlapping credits"
+        },
+        {
+          "section": "p.1 — offering and progression",
+          "content": "The BEcon syllabus does not guarantee every listed course will run every year. Courses should be taken in the indicated study years.",
+          "keywords": "Economics course offering availability year study"
+        }
+      ]
+    },
+    {
+      "key": "becon-order-2025",
+      "title": "BEcon suggested order of study — 2025-2026 intake",
+      "programme": "Economics",
+      "programme_type": "policy",
+      "faculty": "HKU Business School",
+      "curriculum_year": "2025-26",
+      "source_url": "https://ug.hkubs.hku.hk/f/curriculum/255026/BEcon%20Suggested%20Order%20of%20Study.pdf",
+      "source_type": "pdf",
+      "retrieved_on": "2026-11-14",
+      "sha256": "4fd252dcb1c89369b13a2c63f9e3ae42fa43c7979619aee12954b78f01319b98",
+      "scope": "Suggested BEcon degree pathway, subject to approval; not an individual timetable or a universal requirement for students declaring Economics as second major.",
+      "notes": "Curated factual notes from official source; not verbatim handbook quotations. AI-assisted extraction; team human review pending. Suggested BEcon degree pathway, subject to approval; not an individual timetable or a universal requirement for students declaring Economics as second major.",
+      "chunks": [
+        {
+          "section": "p.1 — Year 1 subject courses",
+          "content": "Suggested BEcon Year 1 subjects: ACCT1101, ECON1210, FINA1310, ECON1220 and MATH1009 or MATH1013. The statistics choice ECON1280 or IIMT1640 is indicated for Year 1 or Year 2.",
+          "keywords": "Economics BEcon year 1 first year courses planning"
+        },
+        {
+          "section": "p.1 — later progression",
+          "content": "The BEcon pathway places ECON2210, ECON2220 and ECON2280 in Year 2 or 3, and ECON4200 capstone in Year 4. It is suggested order, not personalised enrolment approval.",
+          "keywords": "Economics BEcon year 2 year 3 capstone progression"
+        }
+      ]
+    }
+  ]
+}

@@ -6,13 +6,13 @@ import PipelineStrip from '@/components/curriculum/PipelineStrip';
 const EXAMPLES = [
   'What are the core course requirements for an Economics major?',
   'What are the core course requirements for an Economics major and a Statistics minor?',
-  'What prerequisites do I need before taking ECON2011?',
+  'What prerequisites do I need before taking ECON2210?',
 ];
 
 const BUILT_FOR = [
   'A fixed corpus of official HKU faculty and department handbook sources, each labelled with its curriculum year.',
   'Year-filtered retrieval: passages outside the selected year are excluded before scoring, so requirements are never mixed across years.',
-  'Structured answers with the verbatim cited passage and the handbook link attached to every claim.',
+  'Structured answers with the cited corpus passage and the handbook link attached to every claim.',
   'A safety layer that refuses out-of-corpus, administrative, personal-case and irrelevant requests.',
 ];
 
@@ -32,7 +32,7 @@ const Index = () => (
       </h1>
       <p className="mt-5 max-w-[62ch] text-[17px] leading-relaxed text-[#4A5468]">
         Ask in plain language about course combinations, prerequisites or curriculum structure, and get a
-        structured answer drawn from official handbook sources — with the exact passage it came from, and the
+        structured answer drawn from official handbook sources — with the supporting corpus passage, and the
         curriculum year it applies to. When the corpus does not cover something, the tool says so instead of
         guessing.
       </p>

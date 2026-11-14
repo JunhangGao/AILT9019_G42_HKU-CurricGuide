@@ -141,7 +141,7 @@ export const INTENT_LABELS: Record<string, string> = {
 export const MODE_LABELS: Record<string, string> = {
   live: 'live model',
   cached: 'cached answer',
-  rule: 'refusal rule',
+  rule: 'rule / service status',
 };
 
 export function railClass(intent: string): string {

@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 load_dotenv()
 
 from core.database import db_manager
+from core.config import settings
 from models.test_cases import Test_cases
 from services.curriculum_qa import ANSWER_MODEL, answer_question, judge_case
 from sqlalchemy import select
@@ -28,6 +29,8 @@ from sqlalchemy import select
 async def record(args):
     if not args.cached_only and not all(os.getenv(key) for key in ('APP_AI_BASE_URL', 'APP_AI_KEY')):
         raise SystemExit('Live comparison requires APP_AI_BASE_URL and APP_AI_KEY. Set these server-side, or use --cached-only. No live evidence was recorded.')
+    if not args.cached_only and 'maas.aliyuncs.com' in settings.app_ai_base_url and not settings.curriculum_answer_model.strip():
+        raise SystemExit('Set CURRICULUM_ANSWER_MODEL to the allowed model name from Ed before running Bailian comparisons.')
     if not os.getenv('DATABASE_URL'):
         raise SystemExit('Set DATABASE_URL to the seeded curriculum database first.')
     rows = []
@@ -63,7 +66,7 @@ async def record(args):
     target = args.output_dir / f'answer-modes-{stamp}'
     target.with_suffix('.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     with target.with_suffix('.csv').open('w', encoding='utf-8-sig', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({**row, 'outcome': json.dumps(row['outcome'], ensure_ascii=False)})

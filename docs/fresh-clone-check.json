@@ -1,0 +1,19 @@
+{
+  "check": "New local git clone plus independently installed locked backend environment; no private .env copied",
+  "commit": "5b69d422bf862d2dafbad889e84abcaa68467934",
+  "python": "3.12.14",
+  "platform": "Linux",
+  "requirements_sha256": "d8d522f7856bdfac3af99d6c901ed47be516f9d358df93a2ba65e1ac209790d8",
+  "regression_tests": "40 passed in fresh environment",
+  "import": "first run: changed true; second run: changed false",
+  "api_checks": {
+    "coverage": {
+      "sources": 6,
+      "passages": 23,
+      "cached": 7
+    },
+    "statistics_minor": "cached answer includes 48 credits",
+    "unknown_ECON2011": "out_of_corpus"
+  },
+  "limits": "Backend ASGI route check on Linux. Windows start.bat and full clean frontend dependency installation not verified here."
+}

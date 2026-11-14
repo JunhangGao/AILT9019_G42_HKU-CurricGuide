@@ -17,7 +17,7 @@ cd "$ROOT_DIR"
 
 BACKEND_PORT="${BACKEND_PORT:-8001}"
 FRONTEND_PORT="${FRONTEND_PORT:-3000}"
-DATABASE_URL="${DATABASE_URL:-sqlite+aiosqlite:///./demo.db}"
+DATABASE_URL="${DATABASE_URL:-sqlite+aiosqlite:///./curriculum.db}"
 LOG_DIR="$ROOT_DIR/logs"
 
 BACKEND_PID=""
@@ -189,13 +189,13 @@ info "Installing backend dependencies (this can take a minute)..."
 "$VENV_PY" -m pip install -q --disable-pip-version-check -r "$ROOT_DIR/backend/requirements.txt" \
   || fail "Failed to install backend dependencies."
 
-[ -f "$ROOT_DIR/backend/seed_demo.py" ] || fail "seed_demo.py is missing from the backend folder."
+[ -f "$ROOT_DIR/backend/seed_curriculum.py" ] || fail "seed_curriculum.py is missing from the backend folder."
 
-info "Seeding demo database..."
+info "Loading official-source factual corpus..."
 (
   cd "$ROOT_DIR/backend"
-  DATABASE_URL="$DATABASE_URL" "$VENV_PY" seed_demo.py
-) || fail "Failed to create the demo database."
+  DATABASE_URL="$DATABASE_URL" "$VENV_PY" seed_curriculum.py
+) || fail "Failed to load the curriculum database."
 ok "Backend ready."
 
 # --- frontend setup --------------------------------------------------------
