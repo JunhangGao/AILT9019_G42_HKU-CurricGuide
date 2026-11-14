@@ -50,6 +50,7 @@
 - 自动测试：40 passed，包含原 DEMO 回归和正式来源整合测试；测试不访问付费 API。
 - Python 语法、启动 shell 语法、TypeScript、ESLint、生产构建通过。
 - Chromium 实际页面：Statistics 48 学分、2024-25 的 STAT1603 差异、ECON2011 库外拒答、390px 无横向溢出。截图为 official-corpus-desktop/mobile.png。
+- 新本地克隆、独立 Python 3.12.14 环境安装锁定依赖成功，40 测试通过，首次导入 changed=true、第二次 changed=false；实际 ASGI 路由返回 6 来源/23 段/7 缓存，并验证 Statistics 和未知课程案例。见 fresh-clone-check.json。
 - 固定依赖快照在 requirements.lock.txt；Linux 专用 uvloop 有 Windows 排除标记。仍需小组在自己的 Windows 机器运行验证，不能把 Linux 检查写成 Windows 已测。
 
 ## Final report 模板已核对，但未代写
