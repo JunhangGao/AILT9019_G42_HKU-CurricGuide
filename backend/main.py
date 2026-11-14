@@ -212,25 +212,14 @@ def run_in_debug_mode(app: FastAPI):
     This function handles the special case of running in a debugger (PyCharm, VS Code, etc.)
     where asyncio is patched, causing conflicts with uvicorn's asyncio_run.
 
-    It loads environment variables from ../.env and uses asyncio.run() directly
-    to avoid uvicorn's asyncio_run conflicts.
+    Settings already load backend/.env. Use asyncio.run() directly to avoid
+    uvicorn's asyncio_run conflicts.
 
     Args:
         app: The FastAPI application instance
     """
     import asyncio
-    from pathlib import Path
-
     import uvicorn
-    from dotenv import load_dotenv
-
-    # Load environment variables from ../.env in debug mode
-    # If `LOCAL_DEBUG=true` is set, then MetaGPT's `ProjectBuilder.build()` will generate the `.env` file
-    env_path = Path(__file__).parent.parent / ".env"
-    if env_path.exists():
-        load_dotenv(env_path, override=True)
-        logger = logging.getLogger(__name__)
-        logger.info(f"Loaded environment variables from {env_path}")
 
     # In debug mode, use asyncio.run() directly to avoid uvicorn's asyncio_run conflicts
     config = uvicorn.Config(

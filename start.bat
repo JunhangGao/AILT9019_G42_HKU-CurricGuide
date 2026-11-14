@@ -38,7 +38,7 @@ if errorlevel 1 (
 REM --- ports (change if these are taken) ---
 set BACKEND_PORT=8001
 set FRONTEND_PORT=3000
-set DATABASE_URL=sqlite+aiosqlite:///./demo.db
+set DATABASE_URL=sqlite+aiosqlite:///./curriculum.db
 
 echo Using backend port %BACKEND_PORT% and frontend port %FRONTEND_PORT%.
 echo.
@@ -57,24 +57,24 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 call .venv\Scripts\activate.bat
-py -m pip install -q -r requirements.txt
+py -m pip install -q -r requirements.lock.txt
 if errorlevel 1 (
   echo [ERROR] Failed to install backend dependencies.
   pause
   exit /b 1
 )
 
-if not exist "seed_demo.py" (
-  echo [ERROR] seed_demo.py is missing from the backend folder.
-  echo Copy the provided seed_demo.py into backend\ and re-run.
+if not exist "seed_curriculum.py" (
+  echo [ERROR] seed_curriculum.py is missing from the backend folder.
+  echo Copy the provided seed_curriculum.py into backend\ and re-run.
   pause
   exit /b 1
 )
 
-echo Seeding demo database...
-py seed_demo.py
+echo Loading official-source factual corpus...
+py seed_curriculum.py
 if errorlevel 1 (
-  echo [ERROR] Failed to create the demo database.
+  echo [ERROR] Failed to load the curriculum database.
   pause
   exit /b 1
 )

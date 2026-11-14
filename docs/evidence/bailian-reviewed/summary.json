@@ -1,0 +1,22 @@
+{
+  "record": "docs/evidence/bailian-reviewed/answer-modes-20261114T111327Z.json",
+  "cases_per_mode": 18,
+  "live_first_source_modes": {
+    "live": 8,
+    "rule": 10
+  },
+  "live_first_routing_verdicts": {
+    "warn": 8,
+    "pass": 10
+  },
+  "live_answer_coverage_self_report": {
+    "full": 7,
+    "partial": 1
+  },
+  "live_latency_ms": {
+    "median": 6173.0,
+    "min": 3245,
+    "max": 12583
+  },
+  "important": "Model coverage is a self-report, not factual accuracy. Human fact/source review remains pending."
+}

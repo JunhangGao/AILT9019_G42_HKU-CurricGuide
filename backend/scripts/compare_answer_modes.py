@@ -66,7 +66,7 @@ async def record(args):
     target = args.output_dir / f'answer-modes-{stamp}'
     target.with_suffix('.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     with target.with_suffix('.csv').open('w', encoding='utf-8-sig', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({**row, 'outcome': json.dumps(row['outcome'], ensure_ascii=False)})

@@ -1,3 +1,5 @@
+> 历史检查/准备记录。后续已接入 Bailian 并建立独立的正式来源事实库；当前状态见 [本轮实施记录](OFFICIAL_CORPUS_AND_API.zh-CN.md)。
+
 # Group 42：最终提交前检查与实施方案
 
 检查基线：GitHub 默认分支 `c7f9321ed9bb5f6c8654ac1eb6c9f9bf5df63f76`。云端修复分支：`fix/final-submission-readiness`。

@@ -88,7 +88,7 @@ const EvaluatePage = () => {
       <div className="mb-6">
         <h1 className="font-display text-[28px] font-semibold leading-tight">Evaluation</h1>
         <p className="mt-1 max-w-[72ch] text-[15px] text-[#4A5468]">
-          The proposal's test set, executed against the live corpus: normal and combined queries, one
+          The loaded test set, executed against the live corpus: normal and combined queries, one
           out-of-corpus programme, two administrative requests, a personal transcript case and an irrelevant
           question. Automated verdicts check routing only. Normal answers require manual review of factual
           accuracy and citation support; a cached answer is not evidence of correctness.
@@ -103,7 +103,7 @@ const EvaluatePage = () => {
           className="inline-flex min-h-[40px] items-center gap-2 rounded bg-[#1B3A6B] px-4 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[#142B50] disabled:bg-[#C4BDAD]"
         >
           <Play className="h-4 w-4" aria-hidden="true" />
-          {running ? 'Running cases…' : 'Run 11-case test table'}
+          {running ? 'Running cases…' : 'Run evaluation cases'}
         </button>
         <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#4A5468]">
           <input

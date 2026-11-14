@@ -1,3 +1,5 @@
+> 历史检查/准备记录。后续已接入 Bailian 并建立独立的正式来源事实库；当前状态见 [本轮实施记录](OFFICIAL_CORPUS_AND_API.zh-CN.md)。
+
 # 课程 Bailian 接入与语料扩充
 
 本轮只准备后端 OpenAI-compatible 接入，不假定老师指定了哪种外部 agent。

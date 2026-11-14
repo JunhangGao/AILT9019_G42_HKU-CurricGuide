@@ -52,6 +52,7 @@ class GenTxtRequest(BaseModel):
     stream: bool = Field(default=False, description="Whether to enable streaming output.")
     temperature: Optional[float] = Field(default=0.7, description="Sampling temperature (0-2).")
     max_tokens: Optional[int] = Field(default=4096, description="Maximum number of generated tokens.")
+    enable_thinking: Optional[bool] = Field(default=None, description="Optional provider-specific thinking control.")
 
 
 class GenTxtResponse(BaseModel):

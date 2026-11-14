@@ -131,6 +131,7 @@ class AIHubService:
                     temperature=request.temperature,
                     max_tokens=request.max_tokens,
                     stream=False,
+                    **({"extra_body": {"enable_thinking": request.enable_thinking}} if request.enable_thinking is not None else {}),
                 )
             )
 

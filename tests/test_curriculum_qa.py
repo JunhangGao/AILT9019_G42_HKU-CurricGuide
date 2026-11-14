@@ -112,7 +112,7 @@ async def test_live_coverage_is_preserved(db, monkeypatch, status, intent, cover
 async def test_invalid_live_citations_are_rejected(monkeypatch, used):
     client = SimpleNamespace(gentxt=AsyncMock(return_value=SimpleNamespace(content=json.dumps({
         'answer': 'Unsupported answer', 'coverage': 'full', 'used_citations': used,
-    }))))
+    }), usage=None)))
     monkeypatch.setattr(qa, 'AIHubService', lambda: client)
     with pytest.raises(ValueError):
         await qa.generate_grounded_answer('Economics?', [{'content': 'Fixture'}], '2025-26', {})
