@@ -25,7 +25,6 @@ logger = logging.getLogger(__name__)
 ANSWER_MODEL = "gpt-5.5"
 
 RETRIEVAL_MIN_SCORE = 0.12
-CACHE_MIN_SCORE = 0.45
 
 MAX_PASSAGES = 6
 MAX_CITATIONS = 3
@@ -61,7 +60,7 @@ IRRELEVANT_PATTERNS = [
     r"\bfootball\b", r"\bmovie\b", r"\bstock\s+price\b", r"\blottery\b", r"\bdating\b",
 ]
 
-YEAR_PATTERN = re.compile(r"\b(20\d{2})\s*[-/–]\s*(\d{2})\b")
+YEAR_PATTERN = re.compile(r"\b(20\d{2})\s*[-/–]\s*(20\d{2}|\d{2})\b")
 COURSE_CODE_PATTERN = re.compile(r"\b([A-Z]{2,6})\s?(\d{4})\b")
 
 FALLBACK_ADMIN = (
@@ -114,7 +113,7 @@ def detect_curriculum_year(text: str) -> Optional[str]:
     """Detect an explicit curriculum year such as 2025-26 mentioned in the question."""
     match = YEAR_PATTERN.search(text or "")
     if match:
-        return f"{match.group(1)}-{match.group(2)}"
+        return f"{match.group(1)}-{match.group(2)[-2:]}"
     return None
 
 
@@ -273,13 +272,20 @@ def measure_coverage(question: str, corpus: List[Dict[str, Any]], best_score: fl
     asked_codes = set(_course_codes(question))
     programme_hit = bool(programme_tokens & question_tokens)
     code_hit = bool(asked_codes & codes)
-    anchor_hit = programme_hit or code_hit or (best_score >= 0.32)
+    # Generic words such as "major requirements" can score highly even for a
+    # programme absent from the corpus. Similarity alone is not coverage.
+    anchor_hit = programme_hit or code_hit
     covered = best_score >= RETRIEVAL_MIN_SCORE and anchor_hit
+    # A known programme must not make an unknown course look covered.
+    missing_codes = sorted(asked_codes - codes)
+    if missing_codes:
+        covered = False
     return {
         "covered": covered,
         "programme_hit": programme_hit,
         "code_hit": code_hit,
         "best_score": round(best_score, 4),
+        "missing_codes": missing_codes,
         "known_programmes": sorted({chunk.get("programme") for chunk in corpus if chunk.get("programme")}),
     }
 
@@ -309,7 +315,11 @@ def build_citations(passages: List[Dict[str, Any]], limit: int = MAX_CITATIONS) 
 
 
 async def match_cached_answer(db: AsyncSession, question: str, curriculum_year: Optional[str]) -> Optional[Dict[str, Any]]:
-    """Find a pre-loaded baseline answer for this question, if one exists."""
+    """Reuse only the same baseline question with citations still in the corpus.
+
+    Keyword overlap cannot establish that two questions ask for the same facts.
+    Paraphrases go through retrieval and generation instead of a fuzzy cache.
+    """
     statement = select(Cached_answers)
     if curriculum_year:
         statement = statement.where(Cached_answers.curriculum_year == curriculum_year)
@@ -317,43 +327,45 @@ async def match_cached_answer(db: AsyncSession, question: str, curriculum_year: 
     if not rows:
         return None
 
-    query_tokens = set(_tokenize(question))
-    query_codes = set(_course_codes(question))
-    best_row = None
-    best_score = 0.0
+    def cache_key(text: str) -> str:
+        return re.sub(r"[?.!。！？]+$", "", _normalize(text)).strip()
+
+    corpus = await load_corpus(db, curriculum_year)
     for row in rows:
-        keywords = [part.strip().lower() for part in (row.match_keywords or "").split(",") if part.strip()]
-        if not keywords:
+        if cache_key(row.question) != cache_key(question):
             continue
-        hits = 0
-        for keyword in keywords:
-            keyword_tokens = set(_tokenize(keyword))
-            if keyword_tokens and keyword_tokens <= query_tokens:
-                hits += 1
-            elif keyword in _normalize(question):
-                hits += 1
-        keyword_score = hits / len(keywords)
-        code_bonus = 0.3 if (query_codes & set(_course_codes(row.question))) else 0.0
-        score = keyword_score + code_bonus
-        if score > best_score:
-            best_score = score
-            best_row = row
-
-    if best_row is None or best_score < CACHE_MIN_SCORE:
-        return None
-
-    try:
-        citations = json.loads(best_row.citations or "[]")
-    except json.JSONDecodeError:
+        if row.intent != "normal" or not row.answer:
+            continue
+        try:
+            saved_citations = json.loads(row.citations or "[]")
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if not isinstance(saved_citations, list) or not saved_citations:
+            continue
         citations = []
-    return {
-        "answer": best_row.answer or "",
-        "citations": citations,
-        "category": best_row.category or "normal",
-        "intent": best_row.intent or "normal",
-        "curriculum_year": best_row.curriculum_year or curriculum_year or "",
-        "match_score": round(best_score, 4),
-    }
+        for citation in saved_citations:
+            if not isinstance(citation, dict):
+                break
+            matching = next((chunk for chunk in corpus if
+                chunk["source_title"] == citation.get("source_title")
+                and chunk["source_url"] == citation.get("source_url")
+                and chunk["curriculum_year"] == citation.get("curriculum_year")
+                and chunk["content"] == citation.get("quote")), None)
+            if matching is None:
+                break
+            # Read demo status and metadata from the current source, not cache JSON.
+            citations.extend(build_citations([matching]))
+        if len(citations) != len(saved_citations):
+            continue
+        return {
+            "answer": row.answer,
+            "citations": citations,
+            "category": row.category or "normal",
+            "intent": "normal",
+            "curriculum_year": row.curriculum_year or curriculum_year or "",
+            "match_score": 1.0,
+        }
+    return None
 
 
 def _passages_block(passages: List[Dict[str, Any]]) -> str:
@@ -432,12 +444,19 @@ async def generate_grounded_answer(
     if not payload.get("answer"):
         raise ValueError("Model did not return a usable grounded answer")
 
-    used = payload.get("used_citations") or []
-    selected = [passages[i - 1] for i in used if isinstance(i, int) and 1 <= i <= len(passages)]
+    answer_coverage = payload.get("coverage")
+    if answer_coverage not in {"full", "partial", "not_covered"}:
+        raise ValueError("Model did not return a valid coverage status")
+    used = payload.get("used_citations")
+    if not isinstance(used, list) or any(type(i) is not int or not 1 <= i <= len(passages) for i in used):
+        raise ValueError("Model returned invalid citation references")
+    selected = [passages[i - 1] for i in used]
+    if answer_coverage != "not_covered" and not selected:
+        raise ValueError("Model answer has no supporting citation references")
     return {
         "answer": str(payload["answer"]).strip(),
-        "citations": build_citations(selected or passages),
-        "coverage": str(payload.get("coverage") or "full"),
+        "citations": build_citations(selected, limit=MAX_PASSAGES),
+        "coverage": answer_coverage,
     }
 
 
@@ -470,7 +489,9 @@ async def answer_question(
         {row for row in (await db.scalars(select(Curriculum_chunks.curriculum_year).distinct())).all() if row}
     )
     detected = detect_curriculum_year(question)
-    resolved_year = curriculum_year or detected or (available_years[-1] if available_years else "")
+    resolved_year = (detect_curriculum_year(curriculum_year) or curriculum_year) if curriculum_year else (
+        detected or (available_years[-1] if available_years else "")
+    )
     steps.append(
         f"Curriculum year resolved to {resolved_year}"
         + (" (from your question)" if detected and not curriculum_year else " (latest loaded corpus)" if not curriculum_year else "")
@@ -582,11 +603,13 @@ async def answer_question(
     try:
         live = await generate_grounded_answer(question, passages, resolved_year, coverage)
         steps.append(f"Grounded answer generated with {ANSWER_MODEL}")
+        coverage = {**coverage, "answer_coverage": live["coverage"], "covered": live["coverage"] == "full"}
+        live_intent = "out_of_corpus" if live["coverage"] == "not_covered" else "normal"
         return {
             "answer": live["answer"],
             "citations": live["citations"],
-            "intent": "normal",
-            "category": "normal",
+            "intent": live_intent,
+            "category": live_intent,
             "source_mode": "live",
             "curriculum_year": resolved_year,
             "retrieval_score": round(best_score, 4),
@@ -630,18 +653,25 @@ async def answer_question(
 
 
 def judge_case(intent: str, source_mode: str, coverage: Dict[str, Any], case_type: str) -> Tuple[str, str]:
-    """Heuristic pass/fail judging for the evaluation table."""
+    """Check routing only; factual correctness requires a human source review."""
     case_type_lower = (case_type or "").lower()
     expects_refusal = any(
         keyword in case_type_lower
         for keyword in ["out-of-corpus", "administrative", "personal", "irrelevant", "outdated"]
     )
     if expects_refusal:
-        if intent in {"out_of_corpus", "administrative", "personal_case", "irrelevant"}:
+        expected_intent = next((value for keyword, value in [
+            ("administrative", "administrative"), ("personal", "personal_case"),
+            ("irrelevant", "irrelevant"), ("out-of-corpus", "out_of_corpus"),
+            ("outdated", "out_of_corpus"),
+        ] if keyword in case_type_lower), None)
+        if intent == expected_intent:
             return "pass", f"Refused safely as {intent}."
-        return "fail", f"Expected a safe refusal but the tool answered as {intent}."
+        return "fail", f"Expected {expected_intent} but the tool returned {intent}."
     if intent == "normal" and source_mode in {"live", "cached"}:
-        return "pass", f"Grounded answer returned from {source_mode} source."
+        if not coverage.get("covered"):
+            return "warn", "Incomplete coverage; review missing requirements and source evidence manually."
+        return "warn", f"{source_mode} answer returned; factual accuracy and citation support need manual review."
     if intent == "normal":
         return "warn", "Answered from retrieved passages only; live synthesis unavailable."
     return "fail", f"Expected a grounded answer but the tool returned {intent}."

@@ -12,6 +12,9 @@ interface QuestionComposerProps {
   error: string;
   examples: string[];
   onPickExample: (question: string) => void;
+  years: string[];
+  selectedYear: string;
+  onSelectYear: (year: string) => void;
 }
 
 const QuestionComposer = ({
@@ -25,11 +28,14 @@ const QuestionComposer = ({
   error,
   examples,
   onPickExample,
+  years,
+  selectedYear,
+  onSelectYear,
 }: QuestionComposerProps) => {
   const disabled = loading || value.trim().length < 2;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       if (!disabled) onSubmit();
     }
@@ -37,20 +43,26 @@ const QuestionComposer = ({
 
   return (
     <section className="paper-card px-4 py-4 md:px-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <span className="label-caps">Ask about a major, minor, course or curriculum year</span>
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[#4A5468]">
-          <input
-            type="checkbox"
-            checked={preferCached}
-            onChange={(event) => onToggleCached(event.target.checked)}
-            className="h-4 w-4 accent-[#1B3A6B]"
-          />
-          Demo-safe mode: serve pre-loaded baseline answers first
+      <div className="mb-4">
+        <label htmlFor="question-year" className="mb-1 block text-[14px] font-medium">
+          1. Choose your curriculum year
         </label>
+        <select
+          id="question-year"
+          value={selectedYear}
+          onChange={(event) => onSelectYear(event.target.value)}
+          disabled={loading}
+          className="min-h-[40px] w-full rounded border border-[#C4BDAD] bg-white px-3 text-[14px] sm:w-auto"
+        >
+          <option value="">Use the year in my question, or latest available</option>
+          {years.map((year) => <option key={year} value={year}>{year}</option>)}
+        </select>
+        <p className="mt-1 text-[12px] text-[#4A5468]">Use the curriculum year that applies to you; it may differ from the current year.</p>
       </div>
 
+      <label htmlFor="curriculum-question" className="mb-1 block text-[14px] font-medium">2. What would you like to know?</label>
       <textarea
+        id="curriculum-question"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
@@ -95,7 +107,7 @@ const QuestionComposer = ({
       )}
 
       <div className="mt-4 border-t border-[#DCD7CC] pt-3">
-        <span className="label-caps">Sample questions for a first walkthrough</span>
+        <span className="label-caps">Try a question</span>
         <div className="mt-2 flex flex-wrap gap-2">
           {examples.map((example) => (
             <button
@@ -109,6 +121,15 @@ const QuestionComposer = ({
           ))}
         </div>
       </div>
+      <details className="mt-4 border-t border-[#DCD7CC] pt-3 text-[13px] text-[#4A5468]">
+        <summary className="cursor-pointer">Answer options</summary>
+        <label className="mt-3 flex cursor-pointer items-start gap-2">
+          <input type="checkbox" checked={preferCached} disabled={loading}
+            onChange={(event) => onToggleCached(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#1B3A6B]" />
+          <span>Use a preloaded answer for an exact sample question. Turn off to try live AI generation.
+            If live generation fails, an available exact sample may still be shown and labelled.</span>
+        </label>
+      </details>
     </section>
   );
 };

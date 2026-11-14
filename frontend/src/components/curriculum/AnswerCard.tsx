@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Markdown from 'markdown-to-jsx';
 import { ExternalLink, Quote } from 'lucide-react';
 
@@ -16,6 +16,7 @@ const intentTone: Record<string, string> = {
 /** Numbered footnotes that expand in place to the verbatim handbook passage. */
 const CitationList = ({ citations }: CitationListProps) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const citationId = useId();
 
   if (citations.length === 0) {
     return (
@@ -37,7 +38,7 @@ const CitationList = ({ citations }: CitationListProps) => {
               key={`${citation.source_title}-${citation.section}-${index}`}
               type="button"
               aria-expanded={isOpen}
-              aria-controls={`citation-quote-${index}`}
+              aria-controls={`${citationId}-quote-${index}`}
               onClick={() => setOpenIndex(isOpen ? null : index)}
               className={`font-mono-code flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors duration-150 ease-out ${
                 isOpen
@@ -55,7 +56,7 @@ const CitationList = ({ citations }: CitationListProps) => {
         openIndex === index ? (
           <div
             key={`quote-${index}`}
-            id={`citation-quote-${index}`}
+            id={`${citationId}-quote-${index}`}
             className="mt-3 border-l-[3px] border-l-[#1F6F5C] bg-[#FBFAF7] px-4 py-3"
           >
             <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -155,10 +156,13 @@ const AnswerCard = ({
 
       <div className="mt-5 border-t border-[#DCD7CC] pt-3">
         <CitationList citations={citations} />
-        <p className="font-mono-code mt-3 text-[12px] text-[#7C8598]">
+        <details className="mt-3 text-[12px] text-[#7C8598]">
+          <summary className="cursor-pointer">Retrieval details</summary>
+          <p className="font-mono-code mt-1">
           best retrieval score {retrievalScore.toFixed(3)} · {citations.length} citation
           {citations.length === 1 ? '' : 's'} attached
-        </p>
+          </p>
+        </details>
       </div>
     </article>
   );
