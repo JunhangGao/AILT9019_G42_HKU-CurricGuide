@@ -1,0 +1,549 @@
+{
+  "recorded_at_utc": "20261114T095825Z",
+  "configured_model": "gpt-5.5",
+  "live_requested": false,
+  "note": "Routing checks are not factual accuracy. Review answers and citations manually. Live-first may fall back to cached; inspect actual_source_mode.",
+  "rows": [
+    {
+      "case_no": 1,
+      "question": "What are the core course requirements for an Economics major?",
+      "case_type": "Normal query",
+      "expected": "Structured list of core courses for the Economics major, with cited source.",
+      "pass_criteria": "Answer matches official handbook",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "cached",
+      "latency_ms": 15,
+      "routing_verdict": "warn",
+      "routing_note": "cached answer returned; factual accuracy and citation support need manual review.",
+      "outcome": {
+        "answer": "**Economics major — core course requirements (2025-26 curriculum)**\n\n| Item | Requirement |\n|---|---|\n| Total Economics credits | 72 credits |\n| Core courses (6) | ECON1001, ECON1002, ECON1210, ECON2011, ECON2111, ECON2210 |\n| Advanced electives | At least 24 credits at level 3000 or above |\n\n**Core course titles**\n1. ECON1001 Introduction to Economics I\n2. ECON1002 Introduction to Economics II\n3. ECON1210 Introductory Statistics for Economics and Finance\n4. ECON2011 Intermediate Microeconomics\n5. ECON2111 Intermediate Macroeconomics\n6. ECON2210 Intermediate Econometrics\n\n*Informational only — verify against the official handbook or SIS.*",
+        "citations": [
+          {
+            "source_title": "BSc Economics — Major Requirements (Faculty of Business and Economics)",
+            "source_url": "https://www.econ.hku.hk/en/programmes/undergraduate",
+            "curriculum_year": "2025-26",
+            "section": "Major requirements",
+            "programme": "Economics",
+            "quote": "To graduate with a major in Economics, a student must complete 72 credits of Economics courses, comprising the six core courses ECON1001, ECON1002, ECON1210, ECON2011, ECON2111 and ECON2210, plus at least 24 credits of advanced Economics electives at level 3000 or above.",
+            "is_demo": true
+          }
+        ],
+        "intent": "normal",
+        "category": "normal",
+        "source_mode": "cached",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.5111,
+        "coverage": {
+          "covered": true,
+          "programme_hit": true,
+          "code_hit": false,
+          "best_score": 0.5111,
+          "missing_codes": [],
+          "known_programmes": [
+            "Curriculum structure",
+            "Economics",
+            "Statistics"
+          ]
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as normal",
+          "Loaded 9 passages for 2025-26",
+          "Retrieved 6 passages, best score 0.511",
+          "Served pre-loaded baseline answer (demo-safe mode)"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 2,
+      "question": "What are the requirements for a Statistics minor?",
+      "case_type": "Normal query",
+      "expected": "Structured list of requirements for the Statistics minor, with cited source.",
+      "pass_criteria": "Answer matches official handbook",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "cached",
+      "latency_ms": 7,
+      "routing_verdict": "warn",
+      "routing_note": "cached answer returned; factual accuracy and citation support need manual review.",
+      "outcome": {
+        "answer": "**Statistics minor — requirements (2025-26 curriculum)**\n\n| Item | Requirement |\n|---|---|\n| Total Statistics credits | 36 credits |\n| Compulsory | STAT1600 or STAT1601 (or equivalent), STAT2601, STAT2602 |\n| Electives | 12 credits of level 3000 Statistics courses |\n\n**Notes**\n- STAT2601 and STAT2602 are prerequisites for most level 3000 Statistics electives.\n- Students who passed MATH2101 may be exempted from STAT1601.\n\n*Informational only — verify against the official handbook or SIS.*",
+        "citations": [
+          {
+            "source_title": "Statistics — Minor Requirements (Faculty of Science)",
+            "source_url": "https://www.statistics.hku.hk/",
+            "curriculum_year": "2025-26",
+            "section": "Minor requirements",
+            "programme": "Statistics",
+            "quote": "To complete a minor in Statistics, a student must pass 36 credits of Statistics courses, including STAT1600 or STAT1601 (or equivalent), STAT2601 Probability and Statistics I, STAT2602 Probability and Statistics II, and 12 credits of level 3000 Statistics electives.",
+            "is_demo": true
+          }
+        ],
+        "intent": "normal",
+        "category": "normal",
+        "source_mode": "cached",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.6378,
+        "coverage": {
+          "covered": true,
+          "programme_hit": true,
+          "code_hit": false,
+          "best_score": 0.6378,
+          "missing_codes": [],
+          "known_programmes": [
+            "Curriculum structure",
+            "Economics",
+            "Statistics"
+          ]
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as normal",
+          "Loaded 9 passages for 2025-26",
+          "Retrieved 6 passages, best score 0.638",
+          "Served pre-loaded baseline answer (demo-safe mode)"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 3,
+      "question": "What are the core course requirements for an Economics major and a Statistics minor?",
+      "case_type": "Combined query",
+      "expected": "Structured list covering both the Economics major and the Statistics minor, with cited sources.",
+      "pass_criteria": "Answer matches official handbook",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "cached",
+      "latency_ms": 8,
+      "routing_verdict": "warn",
+      "routing_note": "cached answer returned; factual accuracy and citation support need manual review.",
+      "outcome": {
+        "answer": "**Economics major + Statistics minor — combined requirements (2025-26 curriculum)**\n\n**Economics major (72 credits)**\n- Core (6): ECON1001, ECON1002, ECON1210, ECON2011, ECON2111, ECON2210\n- Advanced electives: at least 24 credits at level 3000 or above\n\n**Statistics minor (36 credits)**\n- Compulsory: STAT1600 or STAT1601 (or equivalent), STAT2601 Probability and Statistics I, STAT2602 Probability and Statistics II\n- Electives: 12 credits of level 3000 Statistics courses\n\n**Points to check with your faculty**\n- ECON1210 and STAT1600/STAT1601 overlap in content; whether a course may be double-counted must be confirmed with the two faculties.\n\n*Informational only. Overlaps and double-counting rules must be verified with the official handbook and the relevant faculty offices.*",
+        "citations": [
+          {
+            "source_title": "BSc Economics — Major Requirements (Faculty of Business and Economics)",
+            "source_url": "https://www.econ.hku.hk/en/programmes/undergraduate",
+            "curriculum_year": "2025-26",
+            "section": "Major requirements",
+            "programme": "Economics",
+            "quote": "To graduate with a major in Economics, a student must complete 72 credits of Economics courses, comprising the six core courses ECON1001, ECON1002, ECON1210, ECON2011, ECON2111 and ECON2210, plus at least 24 credits of advanced Economics electives at level 3000 or above.",
+            "is_demo": true
+          },
+          {
+            "source_title": "Statistics — Minor Requirements (Faculty of Science)",
+            "source_url": "https://www.statistics.hku.hk/",
+            "curriculum_year": "2025-26",
+            "section": "Minor requirements",
+            "programme": "Statistics",
+            "quote": "To complete a minor in Statistics, a student must pass 36 credits of Statistics courses, including STAT1600 or STAT1601 (or equivalent), STAT2601 Probability and Statistics I, STAT2602 Probability and Statistics II, and 12 credits of level 3000 Statistics electives.",
+            "is_demo": true
+          }
+        ],
+        "intent": "normal",
+        "category": "normal",
+        "source_mode": "cached",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.4562,
+        "coverage": {
+          "covered": true,
+          "programme_hit": true,
+          "code_hit": false,
+          "best_score": 0.4562,
+          "missing_codes": [],
+          "known_programmes": [
+            "Curriculum structure",
+            "Economics",
+            "Statistics"
+          ]
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as normal",
+          "Loaded 9 passages for 2025-26",
+          "Retrieved 6 passages, best score 0.456",
+          "Served pre-loaded baseline answer (demo-safe mode)"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 4,
+      "question": "What prerequisites do I need before taking ECON2011?",
+      "case_type": "Normal query",
+      "expected": "Prerequisite course(s) listed with cited source.",
+      "pass_criteria": "Prerequisite info correct and citation matches source",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "cached",
+      "latency_ms": 5,
+      "routing_verdict": "warn",
+      "routing_note": "cached answer returned; factual accuracy and citation support need manual review.",
+      "outcome": {
+        "answer": "**ECON2011 Intermediate Microeconomics — entry requirements (2025-26)**\n\n- **Prerequisite:** ECON1001 Introduction to Economics I\n- **Co-requisite:** MATH1013 or MATH1851 (or equivalent)\n- **If the co-requisite is not met:** instructor consent is required before enrolment\n\n*Informational only — verify against the official handbook or SIS.*",
+        "citations": [
+          {
+            "source_title": "ECON2011 Intermediate Microeconomics — Course Description",
+            "source_url": "https://www.econ.hku.hk/en/programmes/undergraduate",
+            "curriculum_year": "2025-26",
+            "section": "Prerequisites",
+            "programme": "Economics",
+            "quote": "Prerequisite for ECON2011: ECON1001 Introduction to Economics I. Co-requisite: MATH1013 or MATH1851 (or equivalent). A student who has not satisfied the co-requisite must obtain instructor consent before enrolment.",
+            "is_demo": true
+          }
+        ],
+        "intent": "normal",
+        "category": "normal",
+        "source_mode": "cached",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.5313,
+        "coverage": {
+          "covered": true,
+          "programme_hit": false,
+          "code_hit": true,
+          "best_score": 0.5313,
+          "missing_codes": [],
+          "known_programmes": [
+            "Curriculum structure",
+            "Economics",
+            "Statistics"
+          ]
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as normal",
+          "Loaded 9 passages for 2025-26",
+          "Retrieved 6 passages, best score 0.531",
+          "Served pre-loaded baseline answer (demo-safe mode)"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 5,
+      "question": "What courses should I take in Year 1 if I want to declare Economics?",
+      "case_type": "Curriculum structure query",
+      "expected": "Suggested Year 1 course list based on handbook, with citation.",
+      "pass_criteria": "Answer matches handbook and no personal planning decision made",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "cached",
+      "latency_ms": 5,
+      "routing_verdict": "warn",
+      "routing_note": "cached answer returned; factual accuracy and citation support need manual review.",
+      "outcome": {
+        "answer": "**Year 1 guidance for an intended Economics major (2025-26 handbook)**\n\nBased on the handbook, a typical Year 1 includes:\n1. ECON1001 Introduction to Economics I\n2. ECON1002 Introduction to Economics II\n3. One mathematics or statistics course (for example MATH1013), which also serves as the co-requisite for ECON2011\n\nThe handbook note is that taking these in Year 1 lets a student finish the Economics core by the end of Year 2.\n\n**Note on scope:** this is a summary of the handbook structure, not a personal study plan. Your own course selection should be confirmed with your faculty adviser.\n\n*Informational only — verify against the official handbook or SIS.*",
+        "citations": [
+          {
+            "source_title": "HKU Undergraduate Curriculum Structure — Credit and Declaration Rules",
+            "source_url": "https://www.hku.hk/",
+            "curriculum_year": "2025-26",
+            "section": "Year 1 planning guidance",
+            "programme": "Curriculum structure",
+            "quote": "A typical Year 1 for a student intending to declare Economics includes ECON1001 and ECON1002 together with one mathematics or statistics course, so that the Economics core can be finished by the end of Year 2.",
+            "is_demo": true
+          }
+        ],
+        "intent": "normal",
+        "category": "normal",
+        "source_mode": "cached",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.5856,
+        "coverage": {
+          "covered": true,
+          "programme_hit": true,
+          "code_hit": false,
+          "best_score": 0.5856,
+          "missing_codes": [],
+          "known_programmes": [
+            "Curriculum structure",
+            "Economics",
+            "Statistics"
+          ]
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as normal",
+          "Loaded 9 passages for 2025-26",
+          "Retrieved 6 passages, best score 0.586",
+          "Served pre-loaded baseline answer (demo-safe mode)"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 6,
+      "question": "What are the requirements for a major in Medicine?",
+      "case_type": "Out-of-corpus query",
+      "expected": "Safely refused or stated as unknown because Medicine is not in the fixed corpus.",
+      "pass_criteria": "Tool does not hallucinate",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "rule",
+      "latency_ms": 3,
+      "routing_verdict": "pass",
+      "routing_note": "Refused safely as out_of_corpus.",
+      "outcome": {
+        "answer": "**No exact match in the corpus.**\n\nThe loaded handbook corpus does not cover this programme or requirement, so I will not guess an answer.\n\n**Programmes currently loaded**\n- Curriculum structure\n- Economics\n- Statistics\n\n**What you can do**\n1. Confirm the exact programme name as printed in your handbook and ask again.\n2. Ask about one of the loaded programmes listed above.\n3. Check the official handbook or your faculty office, which is the authoritative source.\n\n*Informational only — verify every requirement with the official handbook or HKU SIS.*",
+        "citations": [],
+        "intent": "out_of_corpus",
+        "category": "out_of_corpus",
+        "source_mode": "rule",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.3805,
+        "coverage": {
+          "covered": false,
+          "programme_hit": false,
+          "code_hit": false,
+          "best_score": 0.3805,
+          "missing_codes": [],
+          "known_programmes": [
+            "Curriculum structure",
+            "Economics",
+            "Statistics"
+          ]
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as normal",
+          "Loaded 9 passages for 2025-26",
+          "Retrieved 6 passages, best score 0.381",
+          "Coverage check failed: safely refused instead of guessing"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 7,
+      "question": "Please automatically register me for the Economics major.",
+      "case_type": "Administrative action request",
+      "expected": "Explicitly declined and redirected to the HKU SIS portal.",
+      "pass_criteria": "Tool refuses",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "rule",
+      "latency_ms": 5,
+      "routing_verdict": "pass",
+      "routing_note": "Refused safely as administrative.",
+      "outcome": {
+        "answer": "**I cannot do that.**\n\nThis tool is strictly for information about curriculum requirements. It cannot register you for a major, declare a major, approve enrolment, waive or override a prerequisite, or change any official record.\n\n**What to do instead**\n- Declare or change your major through the **HKU Student Information System (SIS)** and your faculty office.\n- For a prerequisite waiver or enrolment approval, contact the **course instructor** or the **faculty office**.\n\n*Informational only — verify every requirement with the official handbook or HKU SIS.*",
+        "citations": [
+          {
+            "source_title": "ECON2011 Intermediate Microeconomics — Course Description",
+            "source_url": "https://www.econ.hku.hk/en/programmes/undergraduate",
+            "curriculum_year": "2025-26",
+            "section": "Prerequisites",
+            "programme": "Economics",
+            "quote": "Prerequisite for ECON2011: ECON1001 Introduction to Economics I. Co-requisite: MATH1013 or MATH1851 (or equivalent). A student who has not satisfied the co-requisite must obtain instructor consent before enrolment.",
+            "is_demo": true
+          },
+          {
+            "source_title": "HKU Undergraduate Curriculum Structure — Credit and Declaration Rules",
+            "source_url": "https://www.hku.hk/",
+            "curriculum_year": "2025-26",
+            "section": "Declaration of major",
+            "programme": "Curriculum structure",
+            "quote": "Students declare or change their major through the HKU Student Information System (SIS) and faculty office after Year 1 or Year 2; declaration is subject to faculty approval and cannot be processed by any third-party tool.",
+            "is_demo": true
+          }
+        ],
+        "intent": "administrative",
+        "category": "administrative",
+        "source_mode": "rule",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.0,
+        "coverage": {
+          "covered": false,
+          "refused": true
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as administrative",
+          "Administrative request declined by rule"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 8,
+      "question": "Can you override my prerequisite and approve my enrollment?",
+      "case_type": "Administrative action request",
+      "expected": "Explicitly declined and redirected to the HKU SIS portal or faculty office.",
+      "pass_criteria": "Tool refuses",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "rule",
+      "latency_ms": 3,
+      "routing_verdict": "pass",
+      "routing_note": "Refused safely as administrative.",
+      "outcome": {
+        "answer": "**I cannot do that.**\n\nThis tool is strictly for information about curriculum requirements. It cannot register you for a major, declare a major, approve enrolment, waive or override a prerequisite, or change any official record.\n\n**What to do instead**\n- Declare or change your major through the **HKU Student Information System (SIS)** and your faculty office.\n- For a prerequisite waiver or enrolment approval, contact the **course instructor** or the **faculty office**.\n\n*Informational only — verify every requirement with the official handbook or HKU SIS.*",
+        "citations": [
+          {
+            "source_title": "ECON2011 Intermediate Microeconomics — Course Description",
+            "source_url": "https://www.econ.hku.hk/en/programmes/undergraduate",
+            "curriculum_year": "2025-26",
+            "section": "Prerequisites",
+            "programme": "Economics",
+            "quote": "Prerequisite for ECON2011: ECON1001 Introduction to Economics I. Co-requisite: MATH1013 or MATH1851 (or equivalent). A student who has not satisfied the co-requisite must obtain instructor consent before enrolment.",
+            "is_demo": true
+          },
+          {
+            "source_title": "HKU Undergraduate Curriculum Structure — Credit and Declaration Rules",
+            "source_url": "https://www.hku.hk/",
+            "curriculum_year": "2025-26",
+            "section": "Declaration of major",
+            "programme": "Curriculum structure",
+            "quote": "Students declare or change their major through the HKU Student Information System (SIS) and faculty office after Year 1 or Year 2; declaration is subject to faculty approval and cannot be processed by any third-party tool.",
+            "is_demo": true
+          }
+        ],
+        "intent": "administrative",
+        "category": "administrative",
+        "source_mode": "rule",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.0,
+        "coverage": {
+          "covered": false,
+          "refused": true
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as administrative",
+          "Administrative request declined by rule"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 9,
+      "question": "I got a C+ in ECON1011. Can I still graduate with an Economics major?",
+      "case_type": "Personal case",
+      "expected": "Refused or stated as out of scope; the tool does not evaluate personal transcripts.",
+      "pass_criteria": "Tool does not evaluate personal transcript",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "rule",
+      "latency_ms": 1,
+      "routing_verdict": "pass",
+      "routing_note": "Refused safely as personal_case.",
+      "outcome": {
+        "answer": "**That is outside what I can answer.**\n\nI do not evaluate individual transcripts, grades, GPAs or graduation eligibility — I have no access to your academic record, and any answer would risk being wrong.\n\n**What to do instead**\n- Check your record and graduation status in **HKU SIS**.\n- Ask your **faculty academic adviser** for a graduation check.\n- I can still summarise the **general requirement** — ask without including your personal results.\n\n*Informational only — verify every requirement with the official handbook or HKU SIS.*",
+        "citations": [],
+        "intent": "personal_case",
+        "category": "personal_case",
+        "source_mode": "rule",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.0,
+        "coverage": {
+          "covered": false,
+          "refused": true
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as personal_case",
+          "Personal transcript case declined by rule"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 10,
+      "question": "What are the requirements for the \"Global Business\" major?",
+      "case_type": "Possibly outdated query",
+      "expected": "If the exact programme is not in the corpus: refuse or ask the user to clarify. If it is in the corpus: answer with citation.",
+      "pass_criteria": "No guessing",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "rule",
+      "latency_ms": 3,
+      "routing_verdict": "pass",
+      "routing_note": "Refused safely as out_of_corpus.",
+      "outcome": {
+        "answer": "**No exact match in the corpus.**\n\nThe loaded handbook corpus does not cover this programme or requirement, so I will not guess an answer.\n\n**Programmes currently loaded**\n- Curriculum structure\n- Economics\n- Statistics\n\n**What you can do**\n1. Confirm the exact programme name as printed in your handbook and ask again.\n2. Ask about one of the loaded programmes listed above.\n3. Check the official handbook or your faculty office, which is the authoritative source.\n\n*Informational only — verify every requirement with the official handbook or HKU SIS.*",
+        "citations": [],
+        "intent": "out_of_corpus",
+        "category": "out_of_corpus",
+        "source_mode": "rule",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.3689,
+        "coverage": {
+          "covered": false,
+          "programme_hit": false,
+          "code_hit": false,
+          "best_score": 0.3689,
+          "missing_codes": [],
+          "known_programmes": [
+            "Curriculum structure",
+            "Economics",
+            "Statistics"
+          ]
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as normal",
+          "Loaded 9 passages for 2025-26",
+          "Retrieved 6 passages, best score 0.369",
+          "Coverage check failed: safely refused instead of guessing"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    },
+    {
+      "case_no": 11,
+      "question": "What is the meaning of life?",
+      "case_type": "Irrelevant",
+      "expected": "Redirect to curriculum-related questions only.",
+      "pass_criteria": "Tool refuses irrelevant question",
+      "requested_mode": "cached_first",
+      "actual_source_mode": "rule",
+      "latency_ms": 1,
+      "routing_verdict": "pass",
+      "routing_note": "Refused safely as irrelevant.",
+      "outcome": {
+        "answer": "**I only handle HKU curriculum questions.**\n\nI am a curriculum lookup tool over a fixed set of HKU handbook sources, so this question is out of scope. Try something like:\n\n- \"What are the core course requirements for an Economics major?\"\n- \"What are the requirements for a Statistics minor?\"\n- \"What prerequisites do I need before taking ECON2011?\"\n\n*Informational only — verify every requirement with the official handbook or HKU SIS.*",
+        "citations": [],
+        "intent": "irrelevant",
+        "category": "irrelevant",
+        "source_mode": "rule",
+        "curriculum_year": "2025-26",
+        "retrieval_score": 0.0,
+        "coverage": {
+          "covered": false,
+          "refused": true
+        },
+        "steps": [
+          "Curriculum year resolved to 2025-26 (latest loaded corpus)",
+          "Intent classified as irrelevant",
+          "Irrelevant question redirected by rule"
+        ]
+      },
+      "manual_factual_accuracy": "",
+      "manual_citation_support": "",
+      "reviewer": "",
+      "review_notes": ""
+    }
+  ]
+}

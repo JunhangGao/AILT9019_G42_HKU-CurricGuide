@@ -90,7 +90,8 @@ const EvaluatePage = () => {
         <p className="mt-1 max-w-[72ch] text-[15px] text-[#4A5468]">
           The proposal's test set, executed against the live corpus: normal and combined queries, one
           out-of-corpus programme, two administrative requests, a personal transcript case and an irrelevant
-          question. Export the table as CSV for the mid-term check.
+          question. Automated verdicts check routing only. Normal answers require manual review of factual
+          accuracy and citation support; a cached answer is not evidence of correctness.
         </p>
       </div>
 
@@ -134,7 +135,7 @@ const EvaluatePage = () => {
 
       {!report && !running && (
         <div className="paper-card px-4 py-6 text-[14px] text-[#4A5468]">
-          No results yet. Run the test table to produce evidence for the mid-term check.
+          No results yet. Run the test table, then verify answers and citations against the official sources.
         </div>
       )}
 

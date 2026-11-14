@@ -64,11 +64,11 @@ const CorpusPage = () => {
         curriculum_year: form.curriculum_year.trim(),
         source_url: form.source_url.trim(),
         source_type: form.source_type,
-        is_demo: false,
+        is_demo: editingId ? sources.find((source) => source.id === editingId)?.is_demo ?? true : false,
         notes: form.notes.trim(),
       };
       if (editingId) {
-        await client.entities.curriculum_sources.update({ id: editingId, data: payload });
+        await client.entities.curriculum_sources.update({ id: String(editingId), data: payload });
         toast.success('Corpus entry updated.');
       } else {
         await client.entities.curriculum_sources.create({ data: payload });
@@ -99,7 +99,7 @@ const CorpusPage = () => {
 
   const handleDelete = async (id: number) => {
     try {
-      await client.entities.curriculum_sources.delete({ id });
+      await client.entities.curriculum_sources.delete({ id: String(id) });
       toast.success('Corpus entry removed.');
       if (editingId === id) resetForm();
       await load();

@@ -411,3 +411,28 @@ py seed_demo.py
 
 Made for AILT9019 · Group 42  
 问清楚。引准确。不猜测。✨
+## Final submission checks and live comparison
+
+See [the readiness review](docs/FINAL_READINESS_REVIEW.zh-CN.md) for known limitations,
+submission requirements and the live/cached evaluation protocol.
+
+From the repository root, using the Python environment with backend requirements:
+
+```bash
+python -m pytest -q -o asyncio_default_fixture_loop_scope=function tests
+```
+
+Live generation requires **server-side** `APP_AI_BASE_URL` and `APP_AI_KEY`.
+The configured model must be supported by that provider. From `backend`, with
+`DATABASE_URL` pointing to your seeded database:
+
+```bash
+python scripts/compare_answer_modes.py --output-dir ../evaluation
+# Offline baseline only, explicitly not live evidence:
+python scripts/compare_answer_modes.py --cached-only --output-dir ../evaluation
+```
+
+The script records actual source mode, answers, citations, coverage and latency.
+Review facts and citation support manually against verified official sources.
+Normal answers marked `warn` are awaiting review; cached output does not establish accuracy.
+The bundled corpus remains DEMO data. Replace and verify it before collecting final evidence.
