@@ -14,6 +14,7 @@ from models.cached_answers import Cached_answers
 from models.curriculum_chunks import Curriculum_chunks
 from models.curriculum_sources import Curriculum_sources
 from models.test_cases import Test_cases
+from services.corpus_curator import invalidate_source_caches
 
 
 class Passage(BaseModel):
@@ -77,24 +78,25 @@ def _citation(row, chunk):
 
 
 async def import_bundle(db: AsyncSession, bundle: CorpusBundle):
-    """Never mix placeholder data with this collection; commit all changes together."""
+    """Refresh bundled samples while preserving additional curator sources."""
     sources = list((await db.scalars(select(Curriculum_sources))).all())
     if any(source.is_demo for source in sources):
         raise ValueError('DEMO sources exist. Use a separate curriculum.db; the demo database is preserved.')
     marker = f'Corpus bundle: {bundle.bundle_id}; '
-    managed = {s.source_url + '|' + s.curriculum_year: s for s in sources if (s.notes or '').startswith(marker)}
-    if len(managed) != len(sources):
-        raise ValueError('Unmanaged sources exist. Import into a separate database to avoid overwriting curator work.')
+    identities = {(s.source_url,s.curriculum_year,s.programme,s.programme_type) for s in bundle.sources}
+    managed_rows = [s for s in sources if (s.notes or '').startswith(marker)]
+    managed = {(s.source_url,s.curriculum_year,s.programme,s.programme_type):s for s in sources
+               if (s.notes or '').startswith(marker) and (s.source_url,s.curriculum_year,s.programme,s.programme_type) in identities}
+    preserved = len(sources)-len(managed_rows)
     digest = hashlib.sha256(bundle.model_dump_json().encode()).hexdigest()
-    changed = not sources or any(f'Bundle digest: {digest};' not in (s.notes or '') for s in sources)
-    if not changed and len(sources) == len(bundle.sources):
-        return {'sources': len(sources), 'passages': sum(len(s.chunks) for s in bundle.sources), 'changed': False}
-    if sources:
-        # All rows here belong to this managed collection. IDs are never assumed.
-        await db.execute(delete(Curriculum_chunks).where(Curriculum_chunks.source_id.in_([s.id for s in sources])))
-        await db.execute(delete(Curriculum_sources).where(Curriculum_sources.id.in_([s.id for s in sources])))
-    await db.execute(delete(Cached_answers))
-    await db.execute(delete(Test_cases))
+    changed = len(managed) != len(bundle.sources) or len(managed_rows) != len(bundle.sources) or any(f'Bundle digest: {digest};' not in (s.notes or '') for s in managed_rows)
+    if not changed:
+        return {'sources': len(managed), 'passages': sum(len(s.chunks) for s in bundle.sources), 'changed': False, 'preserved_sources':preserved}
+    if managed_rows:
+        await invalidate_source_caches(db,managed_rows)
+        await db.execute(delete(Curriculum_chunks).where(Curriculum_chunks.source_id.in_([s.id for s in managed_rows])))
+        await db.execute(delete(Curriculum_sources).where(Curriculum_sources.id.in_([s.id for s in managed_rows])))
+    await db.execute(delete(Test_cases).where(Test_cases.case_no.between(1,18)))
     imported = {}
     for entry in bundle.sources:
         row = Curriculum_sources(**entry.model_dump(include={'title','faculty','programme','programme_type','curriculum_year','source_url','source_type'}),
@@ -107,7 +109,7 @@ async def import_bundle(db: AsyncSession, bundle: CorpusBundle):
         imported[entry.key] = (row, entry.chunks)
     await _add_reference_cases(db, imported)
     await db.flush()
-    return {'sources': len(bundle.sources), 'passages': sum(len(s.chunks) for s in bundle.sources), 'changed': True}
+    return {'sources': len(bundle.sources), 'passages': sum(len(s.chunks) for s in bundle.sources), 'changed': True, 'preserved_sources':preserved}
 
 
 async def _add_reference_cases(db, imported):

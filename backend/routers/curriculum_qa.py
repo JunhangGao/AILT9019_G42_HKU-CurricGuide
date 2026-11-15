@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database import get_db
@@ -18,6 +18,7 @@ from models.qa_history import Qa_history
 from models.test_cases import Test_cases
 from schemas.auth import UserResponse
 from services.curriculum_qa import answer_question, judge_case
+from services.corpus_curator import is_bundled, curator_details
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +106,7 @@ async def get_coverage(db: AsyncSession = Depends(get_db)) -> CoverageResponse:
     sources = list((await db.scalars(select(Curriculum_sources).order_by(Curriculum_sources.id))).all())
     chunk_count = len((await db.scalars(select(Curriculum_chunks.id))).all())
     cached_count = len((await db.scalars(select(Cached_answers.id))).all())
+    per_source = dict((await db.execute(select(Curriculum_chunks.source_id,func.count()).group_by(Curriculum_chunks.source_id))).all())
     payload = [
         {
             "id": source.id,
@@ -117,6 +119,10 @@ async def get_coverage(db: AsyncSession = Depends(get_db)) -> CoverageResponse:
             "source_type": source.source_type,
             "is_demo": bool(source.is_demo),
             "notes": source.notes,
+            "passage_count": per_source.get(source.id,0),
+            "editable": not is_bundled(source),
+            "display_notes": curator_details(source).get('user_note','') if not is_bundled(source)
+                             else (source.notes or '').split('Curated factual notes',1)[-1],
         }
         for source in sources
     ]

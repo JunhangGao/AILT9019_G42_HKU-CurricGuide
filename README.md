@@ -1,9 +1,9 @@
-# 🧭 HKUCurricGuide · v1.4
+# 🧭 HKUCurricGuide · v2.0
 
 > Ask about HKU majors and minors in plain language.<br>
 > Check the curriculum year and the supporting source notes.
 
-**AILT9019 · Group 42 · Version 1.4.0 · 14 November 2026**
+**AILT9019 · Group 42 · Version 2.0.0 · 15 November 2026**
 
 [🇬🇧 English](#english) · [🇨🇳 中文](#中文)
 
@@ -17,9 +17,9 @@ HKUCurricGuide / Curriculum Compass answers curriculum questions from a fixed co
 
 **ℹ️ Informational only.** It does not evaluate transcripts, approve enrolment, declare majors or decide graduation eligibility. Verify requirements with the official handbook, HKU SIS or your faculty office.
 
-### 🛠️ Working changes after v1.4
+### 🛠️ Version status
 
-The student interface needs no account. The unfinished sign-in entry is removed; old auth callback/error links return to Ask. Answer mode is now visible as **Reference first / Try live AI**, and model failures show a public diagnostic directly on the affected answer card. These changes await local review and submission.
+v2.0 adds actual Corpus-page ingestion on top of v1.5's guest interface and visible live-answer controls. The team has tested pasted CS-minor notes and official PDF extraction with live `qwen3.8-flash` answers on Windows. This is a release candidate until reviewed and uploaded; local imports stay in the local database and are not automatically included in GitHub source downloads.
 
 ### ✨ At a glance
 
@@ -32,15 +32,16 @@ The student interface needs no account. The unfinished sign-in entry is removed;
 | 🚀 One-click start | `start.bat` (Windows) · `start.sh` (macOS / Linux) |
 | 🌐 Defaults | [Ask: localhost:3000/ask](http://localhost:3000/ask) · [API docs: localhost:8001/docs](http://localhost:8001/docs) |
 
-### 🆕 What's new in v1.4
+### 🆕 What's new in v2.0
 
-- 🤖 **Bailian integration:** configurable endpoint, key and model; hidden-key setup helper; consistent configuration loading in normal and PyCharm debug runs.
-- 📚 **Sourced facts:** the default database is now `curriculum.db`. The old `demo.db` is preserved; synthetic JSON fixtures remain only for regression tests.
-- 🔎 **Retrieval fixes:** BEcon and limited Chinese aliases, less cross-programme interference, evidence from both programmes in combined queries and year-conflict checks.
-- 🛡️ **Answer checks:** fixes for `in 2024` being mistaken for a course code, mismatched citation numbers and missing disclaimers.
-- 🧪 **Reproduction and evidence:** transactional corpus import, pinned backend dependency snapshot, 40 passing offline tests and recorded live/cached comparisons.
+- 📥 **Import actual content:** paste source text/factual notes or upload a PDF; select pages, preview, correct/remove passages, confirm and save.
+- 📚 **Manage sources:** view passage counts, edit or delete imported sources, prevent duplicates and preserve imports across startup. Bundled examples are read-only in this page.
+- 🔎 **CS retrieval:** recognize CS / Computer Science and common Chinese aliases; keep programme and curriculum-year boundaries.
+- 🤖 **Live generation:** use the course Bailian API with visible **Reference first / Try live AI** controls and per-answer fallback diagnostics, inherited from v1.5.
+- 👤 **Guest access:** no student account is needed; the unfinished sign-in entry was removed in v1.5.
+- 🧪 **Verification:** 74 offline backend tests, frontend type/lint/build checks and Windows user testing of pasted text, PDF import and live answers.
 
-**🌐 No automatic web search in v1.4.** The app answers only from loaded materials. CS / Computer Science minor is not currently covered. Connecting the model API does not add internet search.
+**🌐 No automatic web search.** A source URL alone does not load its content. Import the relevant passages first; connecting the model API does not add internet search.
 
 ### 📦 Install once
 
@@ -60,7 +61,7 @@ The launchers try to install pnpm if needed. To install it manually:
 npm install -g pnpm
 ```
 
-The locked backend dependencies were verified on Python 3.12/Linux. Windows-specific exclusions are included, but the team still needs to verify a fresh Windows installation.
+The team has run this version on Windows. Automated backend/frontend checks ran on Linux with Python 3.12. macOS instructions and shell compatibility have been reviewed, but no Apple Silicon or Intel Mac has been tested. Do not copy `.venv` or `node_modules` between machines or operating systems. Keep the project outside cloud-sync folders to avoid syncing generated dependencies.
 
 ### 📥 Get or update the project
 
@@ -160,6 +161,28 @@ Shell/deployment environment variables take precedence over `.env`. Check for pr
 
 **🔐 Keep keys private.** `.env` is ignored by Git. Never put the key in the frontend, README, screenshots, recordings or reports. Do not run concurrent batches against the shared group key. The first key batch expires on **19 November 2026**, at an unspecified time.
 
+### 🍎 macOS setup and API configuration
+
+Install Python **3.12** from python.org and Node.js **22 LTS** from nodejs.org (choose the installer matching Apple Silicon or Intel). Git is optional for ZIP downloads; for cloning, install Apple's command-line tools with `xcode-select --install` if Git is missing. Homebrew users can instead run `brew install python@3.12 node@22`; follow Homebrew's PATH instructions and reopen Terminal. Verify `python3.12 --version`, `node --version` and `npm --version`.
+
+In Terminal, enter your actual project folder (keep quotes around spaces):
+
+```bash
+cd "$HOME/Projects/HKU-CurricGuide"
+bash start.sh
+```
+
+`bash start.sh` does not need executable permission and avoids accidentally running the script with zsh. Keep this terminal open. After the first setup, press `Ctrl-C`, configure the API without exposing the key in shell history, then start again:
+
+```bash
+./backend/.venv/bin/python backend/scripts/configure_bailian.py --model qwen3.8-flash
+bash start.sh
+```
+
+The helper uses the same private `backend/.env` and endpoint as Windows. Use `.venv/bin/python` on macOS, not `.venv/Scripts/python.exe`. If pnpm auto-install reports a permissions error, use a user-owned Node installation or Homebrew pnpm (`brew install pnpm`); do not use `sudo` to launch the project. A key is optional for cached examples and corpus import, but required for live answers.
+
+For `bash\r` / `$'\r'` errors after copying files from Windows, convert `start.sh` line endings to LF in your editor; Git clones use the repository's LF rule. Python PDF dependencies may need compatible platform wheels; if installation fails, retain the error and use Python 3.12 in a fresh local venv rather than copying a Windows environment. **macOS has not been tested on real hardware.**
+
 ### ✅ Check whether an answer is really live
 
 1. Open Ask and select the applicable curriculum year.
@@ -185,9 +208,23 @@ Requests time out after 60 seconds with no automatic retry; Q&A generation is se
 
 Also try `What prerequisites do I need before taking ECON2210?` and `Please automatically register me for the Economics major.` The latter should decline administrative action.
 
+### 📥 Import directly from the Corpus page
+
+1. Open **Corpus** and fill the official title, programme, faculty, programme type, curriculum year and HTTPS HKU source URL.
+2. Under **Add actual content**, paste the relevant text/notes, or choose **Upload PDF for extraction** (maximum 5 MB). For PDFs, select viewer page numbers for the relevant programme, not the whole degree by default.
+3. Click **Preview passages**. Inspect the extracted text, programme scope and year. Expand passages to correct or remove unrelated text; edited text is labelled curated. Image-only/scanned or encrypted PDFs are not supported; OCR is not included.
+4. Confirm that you checked the original source and passages, then click **Import source and passages**.
+5. The source card shows its passage count. Use **Ask about this programme**; the year is carried over. Importing does not call a model or create a cached answer. Live synthesis needs the configured API.
+
+Only extracted text is stored, not the PDF binary. A URL is a citation link, not an automatic download. Pasted factual notes should use `curated`; copied/extracted source text may use `verbatim` after review.
+
+Imported sources support editing and confirmed deletion, including their passages and related cached answers. Bundled samples can be inspected but are read-only in this interface. Repeating an identical import does not add duplicates; importing a changed existing source requires its Edit action. Startup preserves additional curator sources.
+
+See [the direct CS-minor page test](docs/CORPUS_PAGE_TEST.zh-CN.md) for the current Windows folder and example input.
+
 ### 📚 Corpus and scope
 
-| Loaded scope | Content |
+| Default bundled scope | Content |
 |---|---|
 | Economics, non-FBE 2024-25 / 2025-26 intakes | Major/minor credits, prescribed courses and choices |
 | Statistics minor, indexed for the 2025 intake | 48 credits, options, incompatible combinations and overlap rules |
@@ -204,9 +241,9 @@ After editing the manifest, run from `backend` with the configured environment:
 ./.venv/Scripts/python.exe seed_curriculum.py
 ```
 
-The importer validates and updates its managed collection transactionally, rebuilding references/tests on changes. An unchanged import is a no-op. It refuses to mix DEMO or unmanaged sources. New programmes also need reference/test definitions in `services/corpus_import.py`.
+The importer validates and updates its managed collection transactionally, rebuilding references/tests on changes. An unchanged import is a no-op. It refuses DEMO mixtures and preserves additional curator sources. Extending bundled preloaded reference answers/tests still needs definitions in `services/corpus_import.py`; ordinary page imports do not.
 
-Registering a URL on the Corpus page alone does not import PDF content. v1.4 has no web search, automatic crawling or uploaded-PDF Q&A.
+The default bundle remains Economics/Statistics-focused. CS minor can be added through Corpus; the Windows demonstration imported it locally. A fresh clone will not contain that local database. No web search or automatic crawling is included.
 
 ### 🧪 Tests and evidence
 
@@ -216,7 +253,9 @@ Windows Git Bash, from the **project root**, after installation:
 ./backend/.venv/Scripts/python.exe -m pytest -q -o asyncio_default_fixture_loop_scope=function tests
 ```
 
-The v1.4 run passed **40 tests**. Tests use memory SQLite and mocked model calls, spending no API credits. Frontend checks, from `frontend`:
+On macOS/Linux, use `./backend/.venv/bin/python` in the test command and `./.venv/bin/python` for backend comparison scripts.
+
+The v2.0 run passed **74 tests**. Tests use memory SQLite and mocked model calls, spending no API credits. Frontend checks, from `frontend`:
 
 ```bash
 pnpm exec tsc --noEmit -p tsconfig.app.json
@@ -244,7 +283,7 @@ macOS/Linux backend setup, from the root:
 cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.lock.txt
+python -m pip install -r requirements.txt
 # Optional live API setup:
 python scripts/configure_bailian.py
 export DATABASE_URL='sqlite+aiosqlite:///./curriculum.db'
@@ -271,7 +310,7 @@ For ports, backend `PORT` must match frontend `BACKEND_PORT`; `VITE_PORT` sets t
 
 ### ⚠️ Limitations and submission status
 
-- 📚 Narrow fixed corpus: CS minor and 2024-25 Statistics minor are not loaded. A coverage refusal does not mean the programme does not exist.
+- 📚 The default bundle does not include CS minor or 2024-25 Statistics minor. Users can import reviewed material through Corpus; a coverage refusal does not mean the programme does not exist.
 - 🔎 Models may misread first-major/second-major scope or return partial answers. Verify facts even when coverage is reported as full.
 - 💬 Limited Chinese aliases/refusal patterns; questions are independent, without persistent conversational memory.
 - 🌐 Before public dynamic deployment, protect write endpoints, restrict API usage and configure production hosting. The development proxy is not production hosting.
@@ -289,15 +328,15 @@ For ports, backend `PORT` must match frontend `BACKEND_PORT`; `VITE_PORT` sets t
 > 用自然语言查询 HKU 主修和辅修。<br>
 > 看清适用学年，对照答案与来源笔记。
 
-**AILT9019 · Group 42 · v1.4（1.4.0）· 2026 年 11 月 14 日**
+**AILT9019 · Group 42 · v2.0（2.0.0）· 2026 年 11 月 15 日**
 
 HKUCurricGuide / Curriculum Compass 根据固定的 HKU 资料集合回答课程问题，支持按学年检索、明确标记的参考答案，以及可选的实时 AI 生成。
 
 **ℹ️ 仅供信息参考。** 不评估成绩单、不批准选课、不代办主修申报，也不判断个人毕业资格。正式要求请以官方 handbook、HKU SIS 和学院办公室为准。
 
-### 🛠️ v1.4 之后的开发中修改
+### 🛠️ 版本状态
 
-学生界面无需账号，已移除未完成的登录入口；旧登录回调/错误链接返回 Ask。回答模式改为直接可见的 **Reference first / Try live AI**，模型失败时在对应答案卡上直接说明原因。这些更改待本地审查和提交。
+v2.0 在 v1.5 的免登录界面和可见实时回答选项基础上，增加 Corpus 页真正的正文导入。小组已在 Windows 测试 CS minor 笔记粘贴、官方 PDF 提取及 `qwen3.8-flash` 实时回答。审查上传前属于候选版本；页面导入保存在本地数据库中，不会自动进入 GitHub 源码下载包。
 
 ### ✨ 一眼看懂
 
@@ -310,15 +349,16 @@ HKUCurricGuide / Curriculum Compass 根据固定的 HKU 资料集合回答课程
 | 🚀 一键启动 | `start.bat`（Windows）· `start.sh`（macOS / Linux） |
 | 🌐 默认地址 | [问答：localhost:3000/ask](http://localhost:3000/ask) · [接口文档：localhost:8001/docs](http://localhost:8001/docs) |
 
-### 🆕 v1.4 更新内容
+### 🆕 v2.0 更新内容
 
-- 🤖 **Bailian 接入：**可配置地址、密钥和模型；新增隐藏输入密钥的助手，统一普通启动和 PyCharm 调试的配置读取。
-- 📚 **正式来源事实库：**默认使用独立 `curriculum.db`，保留旧 `demo.db`；旧 DEMO JSON 仅用于回归测试。
-- 🔎 **检索优化：**增加 BEcon 和有限中文别名，减少其他专业干扰，组合问题保留双方证据，检查学年冲突。
-- 🛡️ **回答检查：**修复 `in 2024` 被当成课程代码、引用编号错位、模型漏加免责声明等问题。
-- 🧪 **复现与证据：**事务式语料导入、固定后端依赖快照、40 个通过的离线测试，以及真实 live/cached 对比记录。
+- 📥 **真正导入正文：**支持粘贴原文/事实笔记或上传 PDF，选择页码、预览、修改/删除段落，核对后保存。
+- 📚 **来源管理：**显示段落数量，编辑/删除手工来源，防止重复导入，重启保留新增内容；内置示例在此页只读。
+- 🔎 **CS 检索：**识别 CS / Computer Science 和常见中文别名，保留专业和学年边界。
+- 🤖 **实时生成：**继承 v1.5 的百炼接入、可见的 **Reference first / Try live AI** 选项和逐条回答的失败回退提示。
+- 👤 **免登录使用：**学生无需账号；v1.5 已移除未完成的登录入口。
+- 🧪 **验证：**74 个离线后端测试、前端类型/lint/构建检查，以及 Windows 上粘贴、PDF 导入和 live 回答实测。
 
-**🌐 v1.4 尚无自动联网搜索。** 仅根据已载入材料回答；CS / Computer Science minor 目前未收录。接通模型 API 不会自动获得搜索能力。
+**🌐 没有自动联网搜索。** 只填来源 URL 不会加载正文，需要先导入相关段落；接通 API 不会增加搜索能力。
 
 ### 📦 首次环境准备
 
@@ -338,7 +378,7 @@ git --version
 npm install -g pnpm
 ```
 
-固定依赖已在 Python 3.12/Linux 验证，并排除了 Windows 不适用的依赖；仍需小组完成全新 Windows 环境复现。
+本版已由小组在 Windows 运行；自动化后端/前端检查在 Python 3.12/Linux 完成。macOS 步骤和 Shell 兼容性已审查，但没有 Apple Silicon 或 Intel Mac 实机测试。不要跨机器或操作系统复制 `.venv`、`node_modules`。建议放在非云同步目录，避免同步大量生成文件。
 
 ### 📥 获取或更新项目
 
@@ -438,6 +478,28 @@ PORT=8001
 
 **🔐 密钥不要公开。** `.env` 被 Git 忽略，不要把 key 写到前端、README、截图、录屏或报告中。小组共享密钥不要并发批跑。第一批 key **2026 年 11 月 19 日到期，具体时刻未说明**。
 
+### 🍎 macOS 环境和 API 配置
+
+从 python.org 安装 **Python 3.12**，从 nodejs.org 安装 **Node.js 22 LTS**，选择匹配 Apple Silicon 或 Intel 的安装包。下载 ZIP 不要求 Git；克隆时若缺少 Git，可执行 `xcode-select --install` 安装 Apple 命令行工具。已使用 Homebrew 的用户也可执行 `brew install python@3.12 node@22`，按其提示设置 PATH 并重新打开 Terminal。检查 `python3.12 --version`、`node --version`、`npm --version`。
+
+在 Terminal 中进入实际项目目录（路径有空格时保留双引号）：
+
+```bash
+cd "$HOME/Projects/HKU-CurricGuide"
+bash start.sh
+```
+
+`bash start.sh` 不需要可执行权限，也可避免误用 zsh 运行脚本。保持终端打开。首次安装完成后按 `Ctrl-C`，用隐藏输入助手配置 API，再重新启动：
+
+```bash
+./backend/.venv/bin/python backend/scripts/configure_bailian.py --model qwen3.8-flash
+bash start.sh
+```
+
+配置助手与 Windows 使用同一个私有 `backend/.env` 和 API 地址；macOS 使用 `.venv/bin/python`，不能使用 `.venv/Scripts/python.exe`。若自动安装 pnpm 提示权限问题，使用用户可写的 Node 环境或 Homebrew pnpm（`brew install pnpm`），不要用 `sudo` 启动项目。缓存示例和语料导入不需要密钥，live 回答需要有效密钥。
+
+从 Windows 复制脚本后若出现 `bash\r` / `$'\r'`，在编辑器中将 `start.sh` 换行改为 LF；Git 克隆遵循仓库 LF 规则。PDF 依赖需要匹配平台的 wheel，安装失败时保留错误信息，优先使用 Python 3.12 新建本机 venv，不要复制 Windows 环境。**尚无 macOS 实机验证。**
+
 ### ✅ 怎样确认真的用了 live model
 
 1. 打开 Ask，选择适用学年。
@@ -463,9 +525,23 @@ PORT=8001
 
 还可测试 `What prerequisites do I need before taking ECON2210?` 和 `Please automatically register me for the Economics major.`，后者应拒绝代办。
 
+### 📥 直接在 Corpus 页导入
+
+1. 打开 **Corpus**，填写官方标题、专业、学院、类型、课程学年及 HTTPS HKU 来源链接。
+2. 在 **Add actual content** 中粘贴相关正文/笔记，或选择 **Upload PDF for extraction** 上传不超过 5 MB 的 PDF。PDF 使用阅读器页码，只选相关专业部分，不默认整本学位文件。
+3. 点击 **Preview passages**，检查提取文本、专业范围和学年，可展开段落修正或删除无关内容；修改后的文字标为 curated。扫描图片型或加密 PDF 不支持，未包含 OCR。
+4. 勾选已核对原文和段落，点击 **Import source and passages**。
+5. 来源卡片会显示段落数。点击 **Ask about this programme** 会同时带入学年。导入不调用模型、不创建缓存答案；实时综合回答需要已配置的 API。
+
+只保存提取的文字，不保存 PDF 原文件。URL 是引用链接，不会自动下载。整理/改写笔记选 `curated`；直接复制或提取的原文核对后可选 `verbatim`。
+
+手工导入的来源可以编辑、确认删除；会同步处理段落和相关缓存。内置示例可以查看，但在界面中只读。同样内容重复导入不增加副本；修改已有来源需使用 Edit。重启时会保留新增资料。
+
+具体 Windows 路径和 CS minor 填写示例见[页面导入测试步骤](docs/CORPUS_PAGE_TEST.zh-CN.md)。
+
 ### 📚 语料与适用范围
 
-| 已加载范围 | 内容 |
+| 默认内置范围 | 内容 |
 |---|---|
 | Economics，non-FBE 的 2024-25 / 2025-26 intake | major/minor 学分、规定课程和选择项 |
 | Statistics minor，索引到 2025 intake | 48 学分、选项、互斥组合、重复计分规则 |
@@ -482,9 +558,9 @@ PORT=8001
 ./.venv/Scripts/python.exe seed_curriculum.py
 ```
 
-导入器会验证并事务式更新本工具管理的集合，变更后重建参考答案/测试，相同内容重复导入为 no-op。它拒绝混入 DEMO 或非本工具管理的资料。新专业还需在 `services/corpus_import.py` 补充对应参考答案和测试。
+导入器会验证并事务式更新本工具管理的集合，变更后重建参考答案/测试，相同内容重复导入为 no-op。它拒绝混入 DEMO，并保留新增的手工来源。扩充内置预加载答案/测试仍需在 `services/corpus_import.py` 增加定义；普通页面导入无需修改代码。
 
-Corpus 页仅登记 URL 不等于已导入 PDF。v1.4 尚无联网搜索、自动抓取或上传 PDF 问答。
+默认集合仍以 Economics/Statistics 为主。CS minor 可以通过 Corpus 导入；Windows 演示使用了本地导入的资料，全新克隆不会自带该数据库。没有联网搜索或自动抓取。
 
 ### 🧪 测试与评测记录
 
@@ -494,7 +570,9 @@ Corpus 页仅登记 URL 不等于已导入 PDF。v1.4 尚无联网搜索、自�
 ./backend/.venv/Scripts/python.exe -m pytest -q -o asyncio_default_fixture_loop_scope=function tests
 ```
 
-v1.4 已有 **40 个测试通过**。测试用内存 SQLite 和模拟模型，不消耗 API 额度。在 `frontend` 目录检查前端：
+macOS/Linux 测试命令改用 `./backend/.venv/bin/python`；后端对比脚本改用 `./.venv/bin/python`。
+
+v2.0 已有 **74 个测试通过**。测试用内存 SQLite 和模拟模型，不消耗 API 额度。在 `frontend` 目录检查前端：
 
 ```bash
 pnpm exec tsc --noEmit -p tsconfig.app.json
@@ -522,7 +600,7 @@ macOS/Linux：从项目根目录设置后端：
 cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.lock.txt
+python -m pip install -r requirements.txt
 # 可选：配置实时 API
 python scripts/configure_bailian.py
 export DATABASE_URL='sqlite+aiosqlite:///./curriculum.db'
@@ -549,7 +627,7 @@ BACKEND_PORT=8001 pnpm run dev
 
 ### ⚠️ 当前限制与提交状态
 
-- 📚 固定且较小的资料库：CS minor、2024-25 Statistics minor 未收录。范围拒答不代表 HKU 没有该专业。
+- 📚 默认集合未包含 CS minor、2024-25 Statistics minor；可通过 Corpus 导入核对后的资料。范围拒答不代表 HKU 没有该专业。
 - 🔎 模型可能误解 first-major/second-major 范围，或只回答部分内容；即使 coverage 自报 full，也需人工核对。
 - 💬 仅支持有限中文别名/拒答规则；每次问题独立，没有持续共享的对话记忆。
 - 🌐 公网动态部署前，需要保护写接口、限制 API 使用、配置生产托管；开发代理不是生产部署。

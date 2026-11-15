@@ -59,6 +59,9 @@ export interface CorpusSource {
   source_type: string | null;
   is_demo: boolean;
   notes: string | null;
+  passage_count?: number;
+  editable?: boolean;
+  display_notes?: string | null;
 }
 
 export interface Coverage {
@@ -160,11 +163,12 @@ export function railClass(intent: string): string {
 
 /** Human-readable error text for toast/inline surfaces. */
 export function errorText(error: unknown): string {
-  const candidate = error as { data?: { detail?: string }; response?: { data?: { detail?: string } }; message?: string };
-  return (
-    candidate?.data?.detail ||
-    candidate?.response?.data?.detail ||
-    candidate?.message ||
-    'Request failed'
-  );
+  const candidate = error as { data?: { detail?: unknown }; response?: { data?: { detail?: unknown } }; message?: string };
+  const detail = candidate?.data?.detail ?? candidate?.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail.map((item: { msg?: unknown }) => typeof item?.msg === 'string' ? item.msg : '').filter(Boolean);
+    if (messages.length) return messages.join(' ');
+  }
+  return candidate?.message || 'Request failed';
 }

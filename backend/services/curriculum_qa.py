@@ -104,9 +104,11 @@ FALLBACK_IRRELEVANT = (
 
 def _normalize(text: str) -> str:
     lowered = (text or "").lower()
+    lowered = re.sub(r"\b(?:cs|compsci|comp sci)\b", " computer science ", lowered)
     for alias, canonical in {"经济学": " economics ", "經濟學": " economics ",
                              "统计学": " statistics ", "統計學": " statistics ",
-                             "主修": " major ", "辅修": " minor ", "輔修": " minor "}.items():
+                             "计算机科学": " computer science ", "計算機科學": " computer science ",
+                             "電腦科學": " computer science ", "主修": " major ", "辅修": " minor ", "輔修": " minor "}.items():
         lowered = lowered.replace(alias, canonical)
     return re.sub(r"\s+", " ", lowered).strip()
 
@@ -117,8 +119,10 @@ def _tokenize(text: str) -> List[str]:
 
 
 def _course_codes(text: str) -> List[str]:
-    return [f"{subject}{number}" for subject, number in COURSE_CODE_PATTERN.findall((text or "").upper())
-            if subject.lower() not in STOPWORDS | {"year", "intake", "cohort"}]
+    raw = (text or "").upper()
+    return [f"{match.group(1)}{match.group(2)}" for match in COURSE_CODE_PATTERN.finditer(raw)
+            if match.group(1).lower() not in STOPWORDS | {"year", "intake", "cohort", "becon"}
+            and not (match.group(1) == "CS" and YEAR_PATTERN.match(raw,match.start(2)))]
 
 
 def detect_curriculum_year(text: str) -> Optional[str]:
@@ -306,7 +310,9 @@ def measure_coverage(question: str, corpus: List[Dict[str, Any]], best_score: fl
     programme_tokens, codes = _anchor_terms(corpus)
     question_tokens = set(_tokenize(question))
     asked_codes = set(_course_codes(question))
-    programme_hit = bool(programme_tokens & question_tokens)
+    programme_hit = any(set(_tokenize(chunk.get("programme") or "")) <= question_tokens
+                        for chunk in corpus if _tokenize(chunk.get("programme") or ""))
+    programme_hit = programme_hit or ("becon" in question_tokens and "becon" in programme_tokens)
     code_hit = bool(asked_codes & codes)
     # Generic words such as "major requirements" can score highly even for a
     # programme absent from the corpus. Similarity alone is not coverage.
@@ -709,6 +715,9 @@ async def answer_question(
                 "steps": steps,
             }
 
+    # All retrieval/cache inputs above are plain values. Release the successful
+    # DB read phase before waiting on the provider so curator writes can proceed.
+    await db.commit()
     try:
         live = await generate_grounded_answer(question, passages, resolved_year, coverage)
         steps.append(f"Grounded answer generated with {ANSWER_MODEL}")

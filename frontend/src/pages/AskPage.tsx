@@ -22,12 +22,13 @@ interface Exchange {
 const AskPage = () => {
   const location = useLocation();
   const presetQuestion = (location.state as { question?: string } | null)?.question || '';
+  const presetYear = (location.state as { curriculumYear?: string } | null)?.curriculumYear || '';
   const [question, setQuestion] = useState(presetQuestion);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [preferCached, setPreferCached] = useState(true);
-  const [selectedYear, setSelectedYear] = useState('');
+  const [selectedYear, setSelectedYear] = useState(presetYear);
   const [coverage, setCoverage] = useState<Coverage | null>(null);
   const [coverageLoading, setCoverageLoading] = useState(true);
 
@@ -48,7 +49,8 @@ const AskPage = () => {
 
   useEffect(() => {
     if (presetQuestion) setQuestion(presetQuestion);
-  }, [presetQuestion]);
+    if (presetYear) setSelectedYear(presetYear);
+  }, [presetQuestion, presetYear]);
 
   const handleSubmit = async () => {
     const trimmed = question.trim();

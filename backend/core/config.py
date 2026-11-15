@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     # Application
     app_name: str = "HKUCurricGuide"
     debug: bool = False
-    version: str = "1.4.0"
+    version: str = "2.0.0"
 
     # Server
     host: str = "0.0.0.0"
