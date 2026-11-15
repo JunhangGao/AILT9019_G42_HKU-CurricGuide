@@ -133,6 +133,7 @@ const AskPage = () => {
               curriculumYear={result.curriculum_year}
               retrievalScore={result.retrieval_score || 0}
               model={result.model}
+              generation={result.generation}
             />
           ))}
 

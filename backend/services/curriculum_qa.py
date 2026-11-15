@@ -12,6 +12,7 @@ import re
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
+import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -553,6 +554,28 @@ def not_covered_answer(question: str, coverage: Dict[str, Any]) -> str:
     )
 
 
+def generation_failure(error: Exception) -> Dict[str, str]:
+    """Return actionable public diagnostics, never provider messages or secrets."""
+    status = getattr(error, "status_code", None)
+    if isinstance(error, (TimeoutError, httpx.TimeoutException)) or type(error).__name__ == "APITimeoutError":
+        code, message = "timeout", "The live request timed out. Wait before trying again."
+    elif status in {401, 403}:
+        code, message = "authentication", "The model provider rejected access. Check the backend API key, permissions and expiry."
+    elif status == 429:
+        code, message = "rate_or_quota", "The provider reported a rate or quota limit. Pause requests and check the group allowance."
+    elif status == 404:
+        code, message = "model_or_endpoint", "Check the configured model ID and OpenAI-compatible endpoint in backend/.env."
+    elif isinstance(error, ValueError) and ("not configured" in str(error) or "CURRICULUM_ANSWER_MODEL" in str(error)):
+        code, message = "configuration", "Configure the backend API key, endpoint and model, then restart the backend."
+    elif isinstance(error, httpx.TransportError) or type(error).__name__ == "APIConnectionError":
+        code, message = "connection", "The backend could not reach the model provider. Check its network connection."
+    elif isinstance(error, ValueError):
+        code, message = "invalid_response", "The model response did not pass answer or citation checks. No unchecked generated answer was shown."
+    else:
+        code, message = "provider_error", "Live generation failed. Check the backend service log without sharing API keys."
+    return {"error_code": code, "message": message, "model": ANSWER_MODEL}
+
+
 async def answer_question(
     db: AsyncSession,
     question: str,
@@ -679,6 +702,7 @@ async def answer_question(
                 "intent": cached["intent"],
                 "category": cached["category"],
                 "source_mode": "cached",
+                "generation": {"status": "cached", "message": "Preloaded reference shown. No live model request was made."},
                 "curriculum_year": cached["curriculum_year"] or resolved_year,
                 "retrieval_score": round(best_score, 4),
                 "coverage": coverage,
@@ -696,6 +720,7 @@ async def answer_question(
             "intent": live_intent,
             "category": live_intent,
             "source_mode": "live",
+            "generation": {"status": "live", "message": "Generated from the retrieved passages.", "model": ANSWER_MODEL},
             "curriculum_year": resolved_year,
             "retrieval_score": round(best_score, 4),
             "coverage": coverage,
@@ -705,6 +730,7 @@ async def answer_question(
         }
     except Exception as error:  # noqa: BLE001 - fall back to the cached baseline for demo reliability
         logger.warning("Live grounded generation failed: %s", error)
+        failure = generation_failure(error)
         fallback = await match_cached_answer(db, question, resolved_year)
         if fallback:
             steps.append("Live model unavailable — served cached baseline answer")
@@ -714,6 +740,7 @@ async def answer_question(
                 "intent": fallback["intent"],
                 "category": fallback["category"],
                 "source_mode": "cached",
+                "generation": {"status": "fallback", **failure},
                 "curriculum_year": fallback["curriculum_year"] or resolved_year,
                 "retrieval_score": round(best_score, 4),
                 "coverage": coverage,
@@ -731,6 +758,7 @@ async def answer_question(
             "intent": "normal",
             "category": "normal",
             "source_mode": "rule",
+            "generation": {"status": "unavailable", **failure},
             "curriculum_year": resolved_year,
             "retrieval_score": round(best_score, 4),
             "coverage": coverage,
