@@ -21,6 +21,13 @@ export type Intent =
 
 export type SourceMode = 'live' | 'cached' | 'rule';
 
+export interface GenerationInfo {
+  status: 'not_requested' | 'cached' | 'live' | 'fallback' | 'unavailable';
+  message: string;
+  error_code?: string | null;
+  model?: string | null;
+}
+
 export interface AskResult {
   answer: string;
   citations: Citation[];
@@ -38,6 +45,7 @@ export interface AskResult {
   steps_taken: string[];
   model?: string | null;
   history_id?: number | null;
+  generation?: GenerationInfo;
 }
 
 export interface CorpusSource {

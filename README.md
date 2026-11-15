@@ -17,6 +17,10 @@ HKUCurricGuide / Curriculum Compass answers curriculum questions from a fixed co
 
 **ℹ️ Informational only.** It does not evaluate transcripts, approve enrolment, declare majors or decide graduation eligibility. Verify requirements with the official handbook, HKU SIS or your faculty office.
 
+### 🛠️ Working changes after v1.4
+
+The student interface needs no account. The unfinished sign-in entry is removed; old auth callback/error links return to Ask. Answer mode is now visible as **Reference first / Try live AI**, and model failures show a public diagnostic directly on the affected answer card. These changes await local review and submission.
+
 ### ✨ At a glance
 
 | | |
@@ -159,8 +163,8 @@ Shell/deployment environment variables take precedence over `.env`. Check for pr
 ### ✅ Check whether an answer is really live
 
 1. Open Ask and select the applicable curriculum year.
-2. Expand **Answer options** below the input.
-3. **Uncheck** `Use a preloaded answer for an exact sample question…`.
+2. Under **Answer mode**, select **Try live AI**.
+3. Confirm that the helper text says API access is required.
 4. Submit the Statistics minor question again and inspect the newest answer card.
 5. Read the actual source-mode badge, not just `Grounded answer`:
 
@@ -170,7 +174,7 @@ Shell/deployment environment variables take precedence over `.env`. Check for pr
 | 📦 `cached answer` | A preloaded reference was used, either directly or after a live failure |
 | 🛡️ `rule / service status` | Refusal, coverage/year clarification or service-unavailable status |
 
-**Turning off cache preference does not disable failure fallback.** If the result is still cached, expand **Pipeline trace**:
+**Turning off cache preference does not disable failure fallback.** If the result is still cached, read the warning on that answer card first. It distinguishes an intentionally shown reference from a failed live request and gives a safe configuration, connection, timeout or provider diagnosis. **Pipeline trace** retains further routing details:
 
 - `Served pre-loaded baseline answer…`: cache preference was still enabled for this request.
 - `Live model unavailable — served cached baseline answer`: live generation was attempted but failed.
@@ -290,6 +294,10 @@ For ports, backend `PORT` must match frontend `BACKEND_PORT`; `VITE_PORT` sets t
 HKUCurricGuide / Curriculum Compass 根据固定的 HKU 资料集合回答课程问题，支持按学年检索、明确标记的参考答案，以及可选的实时 AI 生成。
 
 **ℹ️ 仅供信息参考。** 不评估成绩单、不批准选课、不代办主修申报，也不判断个人毕业资格。正式要求请以官方 handbook、HKU SIS 和学院办公室为准。
+
+### 🛠️ v1.4 之后的开发中修改
+
+学生界面无需账号，已移除未完成的登录入口；旧登录回调/错误链接返回 Ask。回答模式改为直接可见的 **Reference first / Try live AI**，模型失败时在对应答案卡上直接说明原因。这些更改待本地审查和提交。
 
 ### ✨ 一眼看懂
 
@@ -433,8 +441,8 @@ PORT=8001
 ### ✅ 怎样确认真的用了 live model
 
 1. 打开 Ask，选择适用学年。
-2. 展开输入框下方 **Answer options**。
-3. **取消勾选** `Use a preloaded answer for an exact sample question…`。
+2. 在 **Answer mode** 中选择 **Try live AI**。
+3. 确认说明文字显示此模式需要 API。
 4. 重新提交 Statistics minor 问题，查看最上方的新答案卡。
 5. 看实际模式标签，不只看 `Grounded answer`：
 
@@ -444,7 +452,7 @@ PORT=8001
 | 📦 `cached answer` | 使用了预加载参考答案，可能直接命中，也可能在 live 失败后回退 |
 | 🛡️ `rule / service status` | 拒答、范围/学年确认或服务不可用状态 |
 
-**取消缓存优先不会禁止故障回退。** 如果仍显示缓存，展开 **Pipeline trace**：
+**取消缓存优先不会禁止故障回退。** 如果仍显示缓存，先看对应答案卡上的提示：它会区分直接使用参考答案和 live 失败回退，并显示安全的配置、连接、超时或提供方错误说明。**Pipeline trace** 保留进一步的路由过程：
 
 - `Served pre-loaded baseline answer…`：本次仍启用了缓存优先。
 - `Live model unavailable — served cached baseline answer`：尝试 live 但失败，回退到参考答案。

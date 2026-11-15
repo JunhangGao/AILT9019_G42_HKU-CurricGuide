@@ -60,6 +60,26 @@ const QuestionComposer = ({
         <p className="mt-1 text-[12px] text-[#4A5468]">Use the curriculum year that applies to you; it may differ from the current year.</p>
       </div>
 
+      <fieldset className="mb-4" disabled={loading}>
+        <legend className="mb-2 text-[14px] font-medium">Answer mode</legend>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#4A5468]">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="radio" name="answer-mode" checked={preferCached} onChange={() => onToggleCached(true)} className="accent-[#1B3A6B]" />
+            Reference first
+          </label>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="radio" name="answer-mode" checked={!preferCached} onChange={() => onToggleCached(false)} className="accent-[#1B3A6B]" />
+            Try live AI
+          </label>
+        </div>
+        <p className="mt-2 text-[12px] text-[#4A5468]">
+          {preferCached
+            ? 'Exact sample questions use a labelled reference without calling the model. Other questions try live AI.'
+            : 'Calls your configured model when the loaded sources cover the question. API access is required.'}
+          {' '}If live AI fails, an available reference is shown with a warning.
+        </p>
+      </fieldset>
+
       <label htmlFor="curriculum-question" className="mb-1 block text-[14px] font-medium">2. What would you like to know?</label>
       <textarea
         id="curriculum-question"
@@ -121,15 +141,6 @@ const QuestionComposer = ({
           ))}
         </div>
       </div>
-      <details className="mt-4 border-t border-[#DCD7CC] pt-3 text-[13px] text-[#4A5468]">
-        <summary className="cursor-pointer">Answer options</summary>
-        <label className="mt-3 flex cursor-pointer items-start gap-2">
-          <input type="checkbox" checked={preferCached} disabled={loading}
-            onChange={(event) => onToggleCached(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#1B3A6B]" />
-          <span>Use a preloaded answer for an exact sample question. Turn off to try live AI generation.
-            If live generation fails, an available exact sample may still be shown and labelled.</span>
-        </label>
-      </details>
     </section>
   );
 };

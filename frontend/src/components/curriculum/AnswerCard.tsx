@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import Markdown from 'markdown-to-jsx';
 import { ExternalLink, Quote } from 'lucide-react';
 
-import { Citation, INTENT_LABELS, MODE_LABELS, railClass } from '@/lib/curriculum';
+import { Citation, GenerationInfo, INTENT_LABELS, MODE_LABELS, railClass } from '@/lib/curriculum';
 
 interface CitationListProps {
   citations: Citation[];
@@ -110,6 +110,7 @@ interface AnswerCardProps {
   curriculumYear: string;
   retrievalScore: number;
   model?: string | null;
+  generation?: GenerationInfo;
 }
 
 /** The defining component: a grounded answer rendered as a cited document excerpt. */
@@ -122,14 +123,17 @@ const AnswerCard = ({
   curriculumYear,
   retrievalScore,
   model,
+  generation,
 }: AnswerCardProps) => {
-  const tone = intentTone[intent] || 'text-[#A3312A] border-[#A3312A]';
+  const unavailable = generation?.status === 'unavailable';
+  const displayIntent = unavailable ? 'out_of_corpus' : intent;
+  const tone = intentTone[displayIntent] || 'text-[#A3312A] border-[#A3312A]';
 
   return (
-    <article className={`paper-card ${railClass(intent)} px-4 py-5 md:px-5`}>
+    <article className={`paper-card ${railClass(displayIntent)} px-4 py-5 md:px-5`}>
       <header className="mb-4 flex flex-wrap items-center gap-2">
         <span className={`label-caps rounded-full border px-2 py-0.5 ${tone}`}>
-          {INTENT_LABELS[intent] || intent}
+          {unavailable ? 'Answer unavailable' : INTENT_LABELS[intent] || intent}
         </span>
         <span className="font-mono-code rounded-full border border-[#C4BDAD] px-2 py-0.5 text-[12px] text-[#4A5468]">
           {curriculumYear || 'year not set'}
@@ -147,6 +151,18 @@ const AnswerCard = ({
         </span>
         {model && <span className="text-[12px] text-[#7C8598]">{model}</span>}
       </header>
+
+      {generation && generation.status !== 'not_requested' && (
+        <div role="status" className={`mb-4 rounded border px-3 py-2 text-[14px] ${
+          generation.status === 'fallback' || unavailable
+            ? 'border-[#B4741A] bg-[#FBF0DC] text-[#16243D]'
+            : 'border-[#DCD7CC] bg-[#F4F1EA] text-[#4A5468]'
+        }`}>
+          {generation.status === 'fallback' && <p className="font-medium">Live generation failed — showing a preloaded reference.</p>}
+          {unavailable && <p className="font-medium">Live generation failed — no reference answer is available.</p>}
+          <p>{generation.message}</p>
+        </div>
+      )}
 
       <h3 className="mb-3 text-[17px] leading-snug">“{question}”</h3>
 

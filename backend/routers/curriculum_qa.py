@@ -2,7 +2,7 @@
 
 import json
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -40,6 +40,13 @@ class Citation(BaseModel):
     is_demo: bool = False
 
 
+class GenerationInfo(BaseModel):
+    status: Literal["not_requested", "cached", "live", "fallback", "unavailable"] = "not_requested"
+    message: str = ""
+    error_code: Optional[str] = None
+    model: Optional[str] = None
+
+
 class AskResponse(BaseModel):
     answer: str
     citations: List[Citation] = []
@@ -53,6 +60,7 @@ class AskResponse(BaseModel):
     model: Optional[str] = None
     history_id: Optional[int] = None
     steps_taken: List[str] = []
+    generation: GenerationInfo = Field(default_factory=GenerationInfo)
 
 
 class CoverageResponse(BaseModel):

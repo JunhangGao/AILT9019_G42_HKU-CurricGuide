@@ -31,7 +31,7 @@ const STEPS = [
   { title: 'Pick a curriculum year', body: 'Leave the year filter on Auto-detect, or choose the applicable year above your question. Retrieval only looks at passages tagged with that year.' },
   { title: 'Ask your question', body: 'Type it the way you would ask a friend. Course codes such as ECON2210 are recognised as strong retrieval signals.' },
   { title: 'Read the answer, then the source', body: 'Click the numbered citation chips under an answer to expand the curated corpus passage, its programme, its year and the handbook link.' },
-  { title: 'Check demo-safe mode', body: 'If a live model is unavailable, demo-safe mode serves pre-loaded baseline answers for exact sample questions; other questions may need the live model. Answers generated from the baseline are labelled "cached answer".' },
+  { title: 'Choose your answer mode', body: 'Reference first uses labelled references for exact sample questions. Try live AI calls the configured model for covered questions. If live generation fails, a warning explains why a reference was shown instead.' },
 ];
 
 /** The short README the proposal asks for: how a non-technical first-time user runs the tool. */

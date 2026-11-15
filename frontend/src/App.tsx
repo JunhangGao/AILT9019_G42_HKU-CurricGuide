@@ -1,7 +1,7 @@
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import BlogRoutes from './blog-routes';
 import Index from './pages/Index';
@@ -9,8 +9,6 @@ import AskPage from './pages/AskPage';
 import CorpusPage from './pages/CorpusPage';
 import EvaluatePage from './pages/EvaluatePage';
 import ReadmePage from './pages/ReadmePage';
-import AuthCallback from './pages/AuthCallback';
-import AuthError from './pages/AuthError';
 import AppHeader from './components/curriculum/AppHeader';
 import ScopeRibbon from './components/curriculum/ScopeRibbon';
 // MODULE_IMPORTS_START
@@ -35,8 +33,8 @@ const AppRoutes = () => (
     <Route path="/evaluate" element={<EvaluatePage />} />
     <Route path="/readme" element={<ReadmePage />} />
     {/* <Route path="/blog/*" element={<BlogRoutes />} /> */}
-    <Route path="/auth/callback" element={<AuthCallback />} />
-    <Route path="/auth/error" element={<AuthError />} />
+    <Route path="/auth/callback" element={<Navigate to="/ask" replace />} />
+    <Route path="/auth/error" element={<Navigate to="/ask" replace />} />
     {/* MODULE_ROUTES_START */}
     {/* MODULE_ROUTES_END */}
   </Routes>
