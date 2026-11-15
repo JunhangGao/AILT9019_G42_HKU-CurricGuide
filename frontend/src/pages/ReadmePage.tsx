@@ -81,11 +81,11 @@ const ReadmePage = () => (
         </div>
 
         <p className="mt-4 text-[14px] leading-relaxed text-[#4A5468]">
-          The corpus is curated on the{' '}
+          Add official source text or a PDF through the{' '}
           <Link to="/corpus" className="text-[#1B3A6B] underline underline-offset-2">
             Corpus
           </Link>{' '}
-          page, and the current evaluation test set lives on the{' '}
+          page. Preview and confirm the passages before importing; a URL alone is not imported. The current evaluation test set lives on the{' '}
           <Link to="/evaluate" className="text-[#1B3A6B] underline underline-offset-2">
             Evaluation
           </Link>{' '}

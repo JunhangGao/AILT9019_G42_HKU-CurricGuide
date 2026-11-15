@@ -91,5 +91,5 @@
     "vite-plugin-sitemap": "^0.8.2",
     "vite-prerender-plugin": "^0.5.13"
   },
-  "version": "1.4.0"
+  "version": "2.0.0"
 }

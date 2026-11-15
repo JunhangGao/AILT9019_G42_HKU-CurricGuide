@@ -1,0 +1,3 @@
+# Keep shell scripts runnable after a Windows clone; batch files use Windows endings.
+*.sh text eol=lf
+*.bat text eol=crlf
