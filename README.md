@@ -61,7 +61,7 @@ The launchers try to install pnpm if needed. To install it manually:
 npm install -g pnpm
 ```
 
-The team has run this version on Windows. Automated backend/frontend checks ran on Linux with Python 3.12. macOS instructions and shell compatibility have been reviewed, but no Apple Silicon or Intel Mac has been tested. Do not copy `.venv` or `node_modules` between machines or operating systems. Keep the project outside cloud-sync folders to avoid syncing generated dependencies.
+The team has run this version on Windows. Automated backend/frontend checks ran on Linux with Python 3.12. The macOS launcher and the full offline workflow were verified on an Apple Silicon Mac (macOS 26.6.2, Python 3.12.15, Node 26, pnpm 12); see [macOS verification](docs/MACOS_VERIFICATION.md). Intel Macs are still untested. Do not copy `.venv` or `node_modules` between machines or operating systems. Keep the project outside cloud-sync folders to avoid syncing generated dependencies.
 
 ### 📥 Get or update the project
 
@@ -181,7 +181,7 @@ bash start.sh
 
 The helper uses the same private `backend/.env` and endpoint as Windows. Use `.venv/bin/python` on macOS, not `.venv/Scripts/python.exe`. If pnpm auto-install reports a permissions error, use a user-owned Node installation or Homebrew pnpm (`brew install pnpm`); do not use `sudo` to launch the project. A key is optional for cached examples and corpus import, but required for live answers.
 
-For `bash\r` / `$'\r'` errors after copying files from Windows, convert `start.sh` line endings to LF in your editor; Git clones use the repository's LF rule. Python PDF dependencies may need compatible platform wheels; if installation fails, retain the error and use Python 3.12 in a fresh local venv rather than copying a Windows environment. **macOS has not been tested on real hardware.**
+For `bash\r` / `$'\r'` errors after copying files from Windows, convert `start.sh` line endings to LF in your editor; Git clones use the repository's LF rule. Python PDF dependencies may need compatible platform wheels; if installation fails, retain the error and use Python 3.12 in a fresh local venv rather than copying a Windows environment. **Verified end to end on Apple Silicon macOS 26.6.2 with Python 3.12.15, Node 26 and pnpm 12** — see [macOS verification](docs/MACOS_VERIFICATION.md) for the checks, results and harmless warnings. Intel Macs remain untested.
 
 ### ✅ Check whether an answer is really live
 
@@ -378,7 +378,7 @@ git --version
 npm install -g pnpm
 ```
 
-本版已由小组在 Windows 运行；自动化后端/前端检查在 Python 3.12/Linux 完成。macOS 步骤和 Shell 兼容性已审查，但没有 Apple Silicon 或 Intel Mac 实机测试。不要跨机器或操作系统复制 `.venv`、`node_modules`。建议放在非云同步目录，避免同步大量生成文件。
+本版已由小组在 Windows 运行；自动化后端/前端检查在 Python 3.12/Linux 完成。macOS 启动脚本和完整离线流程已在 Apple Silicon Mac 实机验证（macOS 26.6.2、Python 3.12.15、Node 26、pnpm 12），详见 [macOS 验证记录](docs/MACOS_VERIFICATION.md)；Intel Mac 仍未测试。不要跨机器或操作系统复制 `.venv`、`node_modules`。建议放在非云同步目录，避免同步大量生成文件。
 
 ### 📥 获取或更新项目
 
@@ -498,7 +498,7 @@ bash start.sh
 
 配置助手与 Windows 使用同一个私有 `backend/.env` 和 API 地址；macOS 使用 `.venv/bin/python`，不能使用 `.venv/Scripts/python.exe`。若自动安装 pnpm 提示权限问题，使用用户可写的 Node 环境或 Homebrew pnpm（`brew install pnpm`），不要用 `sudo` 启动项目。缓存示例和语料导入不需要密钥，live 回答需要有效密钥。
 
-从 Windows 复制脚本后若出现 `bash\r` / `$'\r'`，在编辑器中将 `start.sh` 换行改为 LF；Git 克隆遵循仓库 LF 规则。PDF 依赖需要匹配平台的 wheel，安装失败时保留错误信息，优先使用 Python 3.12 新建本机 venv，不要复制 Windows 环境。**尚无 macOS 实机验证。**
+从 Windows 复制脚本后若出现 `bash\r` / `$'\r'`，在编辑器中将 `start.sh` 换行改为 LF；Git 克隆遵循仓库 LF 规则。PDF 依赖需要匹配平台的 wheel，安装失败时保留错误信息，优先使用 Python 3.12 新建本机 venv，不要复制 Windows 环境。**已在 Apple Silicon Mac（macOS 26.6.2、Python 3.12.15、Node 26、pnpm 12）实机验证**，详见 [macOS 验证记录](docs/MACOS_VERIFICATION.md)；Intel Mac 仍未测试。
 
 ### ✅ 怎样确认真的用了 live model
 
