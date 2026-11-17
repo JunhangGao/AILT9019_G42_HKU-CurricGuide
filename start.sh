@@ -186,8 +186,20 @@ elif ! "$VENV_PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else
 fi
 
 info "Installing backend dependencies (this can take a minute)..."
-"$VENV_PY" -m pip install -q --disable-pip-version-check -r "$ROOT_DIR/backend/requirements.txt" \
-  || fail "Failed to install backend dependencies."
+# Prefer the reviewed pinned snapshot so macOS/Linux install the same versions as
+# start.bat. If the snapshot cannot be installed on this platform, fall back to the
+# unpinned requirements.txt instead of stopping the launcher.
+REQUIREMENTS_FILE="$ROOT_DIR/backend/requirements.lock.txt"
+[ -f "$REQUIREMENTS_FILE" ] || REQUIREMENTS_FILE="$ROOT_DIR/backend/requirements.txt"
+if ! "$VENV_PY" -m pip install -q --disable-pip-version-check -r "$REQUIREMENTS_FILE"; then
+  if [ "$REQUIREMENTS_FILE" = "$ROOT_DIR/backend/requirements.lock.txt" ]; then
+    warn "Pinned dependencies failed to install; retrying with requirements.txt."
+    "$VENV_PY" -m pip install -q --disable-pip-version-check -r "$ROOT_DIR/backend/requirements.txt" \
+      || fail "Failed to install backend dependencies."
+  else
+    fail "Failed to install backend dependencies."
+  fi
+fi
 
 [ -f "$ROOT_DIR/backend/seed_curriculum.py" ] || fail "seed_curriculum.py is missing from the backend folder."
 
