@@ -283,7 +283,8 @@ macOS/Linux backend setup, from the root:
 cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.lock.txt
+# (No lock file? use requirements.txt to resolve the newest versions.)
 # Optional live API setup:
 python scripts/configure_bailian.py
 export DATABASE_URL='sqlite+aiosqlite:///./curriculum.db'
@@ -600,7 +601,8 @@ macOS/Linux：从项目根目录设置后端：
 cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.lock.txt
+# 没有锁文件时改用 requirements.txt 安装最新可用版本
 # 可选：配置实时 API
 python scripts/configure_bailian.py
 export DATABASE_URL='sqlite+aiosqlite:///./curriculum.db'
